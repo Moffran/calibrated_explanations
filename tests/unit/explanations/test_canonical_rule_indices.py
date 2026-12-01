@@ -362,7 +362,7 @@ def _sign(value):
 
 
 def _assert_parity(collection, plot_selection, narrative_groups, **kwargs):
-    """Check every explanation of ``collection`` against its plot and narrative."""
+    """Check every explanation of ``collection``; return how many were checked."""
     payloads = collection.to_json()["explanations"]
     round_tripped = json.loads(json.dumps(payloads))
     assert len(payloads) == len(collection)
@@ -390,6 +390,7 @@ def _assert_parity(collection, plot_selection, narrative_groups, **kwargs):
             [t for t, s in zip(texts, signs, strict=True) if s < 0],
         )
         assert narrative_groups == [expected]
+    return len(payloads)
 
 
 _FACTUAL_KWARGS = [{}, {"filter_top": 2}, {"rnk_metric": "feature_weight", "filter_top": 10}]
@@ -411,7 +412,7 @@ def test_should_match_factual_and_fast_plot_and_narrative_selection(
     explainer, x = binary
     collection = getattr(explainer, method)(x)
 
-    _assert_parity(collection, plot_selection, narrative_groups, **kwargs)
+    assert _assert_parity(collection, plot_selection, narrative_groups, **kwargs) == len(x)
 
 
 @pytest.mark.parametrize("kwargs", _ALTERNATIVE_KWARGS)
@@ -420,7 +421,9 @@ def test_should_match_alternative_plot_and_narrative_selection(
 ):
     explainer, x = binary
 
-    _assert_parity(explainer.explore_alternatives(x), plot_selection, narrative_groups, **kwargs)
+    collection = explainer.explore_alternatives(x)
+
+    assert _assert_parity(collection, plot_selection, narrative_groups, **kwargs) == len(x)
 
 
 @pytest.mark.parametrize("kwargs", [{}, {"filter_top": 3}])
@@ -432,7 +435,7 @@ def test_should_match_conjunctive_plot_and_narrative_selection(
     collection = getattr(explainer, method)(x).add_conjunctions(n_top_features=3)
     assert any(any(exp.conjunctive_rules["is_conjunctive"]) for exp in collection)
 
-    _assert_parity(collection, plot_selection, narrative_groups, **kwargs)
+    assert _assert_parity(collection, plot_selection, narrative_groups, **kwargs) == len(x)
 
 
 def test_should_break_exact_ties_by_payload_position_as_the_plot_does(
@@ -447,8 +450,8 @@ def test_should_break_exact_ties_by_payload_position_as_the_plot_does(
     ]
     assert len(set(keys)) < len(keys)  # exact ties on both |w| and width exist
 
-    _assert_parity(collection, plot_selection, narrative_groups)
-    _assert_parity(collection, plot_selection, narrative_groups, filter_top=4)
+    assert _assert_parity(collection, plot_selection, narrative_groups) == len(x)
+    assert _assert_parity(collection, plot_selection, narrative_groups, filter_top=4) == len(x)
 
 
 @pytest.mark.parametrize("kwargs", [{}, {"filter_top": 2}])
@@ -458,7 +461,9 @@ def test_should_match_multiclass_plot_and_narrative_selection(
 ):
     explainer, x = multiclass
 
-    _assert_parity(getattr(explainer, method)(x), plot_selection, narrative_groups, **kwargs)
+    collection = getattr(explainer, method)(x)
+
+    assert _assert_parity(collection, plot_selection, narrative_groups, **kwargs) == len(x)
 
 
 @pytest.mark.parametrize(
@@ -474,7 +479,7 @@ def test_should_match_regression_plot_and_narrative_selection(
     collection = getattr(explainer, method)(x, **kwargs)
 
     for ranking in _FACTUAL_KWARGS if method == "explain_factual" else _ALTERNATIVE_KWARGS[:3]:
-        _assert_parity(collection, plot_selection, narrative_groups, **ranking)
+        assert _assert_parity(collection, plot_selection, narrative_groups, **ranking) == len(x)
 
 
 @pytest.mark.parametrize("method", ["explain_factual", "explore_alternatives"])
@@ -487,7 +492,7 @@ def test_should_match_thresholded_regression_plot_and_narrative_selection(
     assert payload["metadata"]["narrative_context"]["problem_type"] == "probabilistic_regression"
 
     for ranking in _FACTUAL_KWARGS if method == "explain_factual" else _ALTERNATIVE_KWARGS:
-        _assert_parity(collection, plot_selection, narrative_groups, **ranking)
+        assert _assert_parity(collection, plot_selection, narrative_groups, **ranking) == len(x)
 
 
 def test_should_match_the_collection_plot_with_filter_top_ten(binary, monkeypatch):

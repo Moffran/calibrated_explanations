@@ -1,18 +1,17 @@
 {
   "commands_run": [
-    "python -m ruff check src/calibrated_explanations/explanations/__init__.py src/calibrated_explanations/explanations/_ranking.py src/calibrated_explanations/explanations/explanation.py src/calibrated_explanations/explanations/explanations.py src/calibrated_explanations/explanations/legacy_conjunctions.py src/calibrated_explanations/explanations/models.py src/calibrated_explanations/explanations/narrative_spec.py src/calibrated_explanations/core/narrative_generator.py src/calibrated_explanations/viz/narrative_plugin.py tests/unit/explanations/test_canonical_rule_indices.py tests/unit/explanations/test_rule_table_serialization.py tests/unit/explanations/test_ranking_characterisation.py tests/unit/explanations/test_conjunction_hardening.py tests/unit/core/test_narrative_generator.py",
-    "python -m ruff format --check src/calibrated_explanations/explanations/__init__.py src/calibrated_explanations/explanations/_ranking.py src/calibrated_explanations/explanations/explanation.py src/calibrated_explanations/explanations/explanations.py src/calibrated_explanations/explanations/legacy_conjunctions.py src/calibrated_explanations/explanations/models.py src/calibrated_explanations/explanations/narrative_spec.py src/calibrated_explanations/core/narrative_generator.py src/calibrated_explanations/viz/narrative_plugin.py tests/unit/explanations/test_canonical_rule_indices.py tests/unit/explanations/test_rule_table_serialization.py tests/unit/explanations/test_ranking_characterisation.py tests/unit/explanations/test_conjunction_hardening.py tests/unit/core/test_narrative_generator.py",
+    "python -m ruff check src/calibrated_explanations/calibration/interval_regressor.py src/calibrated_explanations/core/prediction/orchestrator.py src/calibrated_explanations/explanations/explanations.py src/calibrated_explanations/explanations/narrative_spec.py src/calibrated_explanations/serialization.py src/calibrated_explanations/utils/helper.py tests/capabilities/test_prediction_contracts.py tests/unit/core/test_percentile_aware_invariants.py tests/unit/serialization/test_serialization_invariants.py",
+    "python -m ruff format --check src/calibrated_explanations/calibration/interval_regressor.py src/calibrated_explanations/core/prediction/orchestrator.py src/calibrated_explanations/explanations/explanations.py src/calibrated_explanations/explanations/narrative_spec.py src/calibrated_explanations/serialization.py src/calibrated_explanations/utils/helper.py tests/capabilities/test_prediction_contracts.py tests/unit/core/test_percentile_aware_invariants.py tests/unit/serialization/test_serialization_invariants.py",
     "python -m mypy src/calibrated_explanations/core/exceptions.py src/calibrated_explanations/core/validation.py src/calibrated_explanations/api/params.py --config-file pyproject.toml",
     "python scripts/quality/check_import_graph.py",
     "python scripts/quality/check_adr002_compliance.py",
     "python scripts/quality/sync_instruction_indexes.py --check",
     "python scripts/quality/sync_skill_packages.py --check",
     "python -m pytest -q tests/unit -m not viz and not slow --maxfail=1 -o addopts= --no-cov",
-    "python -m pytest -q tests/unit/explanations/test_rule_table_serialization.py tests/unit/explanations/test_models_safe_pick.py tests/unit/explanations/test_canonical_rule_indices.py -o addopts= --no-cov",
-    "python -m pytest -q tests/unit/explanations/test_ranking_characterisation.py tests/unit/explanations/test_conjunction_hardening.py tests/unit/explanations/test_multiclass_chunked_and_plotting.py tests/unit/core/test_narrative_generator.py tests/capabilities/test_narrative_contracts.py -o addopts= --no-cov"
+    "python -m pytest -q tests/unit/core/test_percentile_aware_invariants.py tests/unit/serialization/test_serialization_invariants.py tests/capabilities/test_prediction_contracts.py tests/unit/explanations/test_canonical_rule_indices.py tests/unit/explanations/test_rule_table_serialization.py tests/integration/core/test_regression.py tests/integration/core/test_regression_guarded.py tests/integration/viz/test_plots_integration.py -o addopts= --no-cov"
   ],
   "exit_status": 0,
-  "generated_at": "2026-12-01T14:56:16.781185+00:00",
+  "generated_at": "2026-12-01T14:59:37.550468+00:00",
   "requested_paths": [],
   "schema_version": 1,
   "selected_profile": "task",
@@ -50,5 +49,5 @@
       "reason": "Reserved for release validation."
     }
   ],
-  "task_id": 9
+  "task_id": 10
 }
