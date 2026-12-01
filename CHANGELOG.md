@@ -32,7 +32,10 @@
   `rule_prediction` values for factual rules (when features are ignored or have
   zero weight), alternative rules, and conjunctive rules; v1.1.0 payloads match
   the live rule table. Schema fields, rule order, rule count and
-  `metadata.narrative_context` are unchanged.
+  `metadata.narrative_context` are unchanged. A rule table whose per-rule
+  value arrays do not hold exactly one value per rule now raises
+  `ValidationError` instead of reusing the last value; legacy payloads without
+  per-rule values keep the feature-array fallback.
 - **Self-maintaining instruction indexes (#263, v1.1.0):** ADRs, engineering
   standards and canonical skills now carry minimal machine-readable metadata and
   generate their discovery indexes through
