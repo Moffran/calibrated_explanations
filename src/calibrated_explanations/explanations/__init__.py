@@ -31,7 +31,6 @@ if TYPE_CHECKING:  # pragma: no cover - import-time only
         GuardedFactualExplanation,
     )
     from .models import Explanation, FeatureRule, from_legacy_dict
-    from .narrative_spec import NarrativeSpec, build_narrative_spec
 
 
 __all__ = (
@@ -51,8 +50,6 @@ __all__ = (
     "legacy_to_domain",
     "domain_to_legacy",
     "canonical_rule_indices",
-    "NarrativeSpec",
-    "build_narrative_spec",
 )
 
 _NAME_TO_MODULE = {
@@ -72,8 +69,6 @@ _NAME_TO_MODULE = {
     "legacy_to_domain": ("adapters", "legacy_to_domain"),
     "domain_to_legacy": ("adapters", "domain_to_legacy"),
     "canonical_rule_indices": ("_ranking", "canonical_rule_indices"),
-    "NarrativeSpec": ("narrative_spec", "NarrativeSpec"),
-    "build_narrative_spec": ("narrative_spec", "build_narrative_spec"),
 }
 
 

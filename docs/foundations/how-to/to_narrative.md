@@ -191,32 +191,31 @@ can carry `rule_weight` and `rule_prediction` values that belong to another rule
 (#262); the function ranks the stored values, so for such payloads the result
 need not match the original plot.
 
-## Narrative facts for your own text
+## Writing your own text from a stored payload
 
 `to_narrative()` renders the packaged templates offline. If you write your own
-text, or check text produced elsewhere, start from the deterministic facts CE
-has already computed instead of re-reading explanation objects:
+text, or check text produced elsewhere, start from the facts CE has already
+computed in the explanation payload instead of re-reading explanation objects:
 
 ```python
-from calibrated_explanations.explanations import build_narrative_spec
+from calibrated_explanations.explanations import canonical_rule_indices
 
 payload = explanations.to_json()["explanations"][0]
-spec = build_narrative_spec(payload)
 
-spec.prediction            # predict, low, high, low_bounded, high_bounded
-spec.rules[0].rule         # strongest rule first (ADR-042 canonical order)
-spec.rules[0].source       # "/rules/<i>": where the fact came from in the payload
-spec.context               # metadata.narrative_context: problem type, class, threshold, reject state
-spec.qualifiers            # e.g. ("rejected",) or ("unbounded_interval",)
-spec.to_json()             # canonical JSON; identical input gives identical text and spec_id
+payload["prediction"]                          # predict, low, high
+payload["metadata"]["narrative_context"]       # problem type, class, threshold, percentiles, reject state
+for i in canonical_rule_indices(payload):      # CE's selection and order, strongest first
+    rule = payload["rules"][i]
+    rule["rule"], rule["rule_weight"], rule["rule_prediction"]
 ```
 
-The spec copies values without rounding and raises `ValidationError` for
-missing, `NaN` or contradictory data. An endpoint with `low_bounded=False` or
-`high_bounded=False` is not a calibrated bound (for example the open side of
-`low_high_percentiles=(-inf, 90)`) and must not be stated as a numeric limit.
-For alternatives, `rnk_metric` and `rnk_weight` select the ranking as in the
-alternative plots.
+The payload copies CE's calibrated values without rounding; its fields are
+described in [the schema reference](../../schema_v1.md), including
+`metadata.narrative_context`. Payloads written before that extension existed
+have no `narrative_context`; do not infer the missing facts. An open endpoint,
+serialized as `"-inf"` or `"inf"` (for example the open side of
+`low_high_percentiles=(-inf, 90)`), is not a calibrated bound and must not be
+stated as a numeric limit.
 
-A correct spec does not make text built from it correct: check your text
-against the spec. CE does not describe narrative prose as calibrated.
+Correct facts do not make text built from them correct: check your text against
+the payload. CE does not describe narrative prose as calibrated.

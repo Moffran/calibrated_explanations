@@ -1,8 +1,8 @@
 """The single authoritative ADR-042 rule ranking.
 
-Every built-in ranking consumer delegates here: ``__repr__``, plot rule
-selection, template narration, :func:`build_narrative_spec` and conjunction
-candidate selection (ADR-042 D9). The functions order *already computed* rule
+Every ranking consumer delegates here: ``__repr__``, plot rule selection,
+template narration, conjunction candidate selection (ADR-042 D9) and the public
+:func:`canonical_rule_indices` (D17). The functions order *already computed* rule
 values. They never modify them, never drop rules except through an explicit
 ``top_k`` prefix or the documented base-identical filter (D7), and never change
 the native rule-table order of serialized payloads (D13).

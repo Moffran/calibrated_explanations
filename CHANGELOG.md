@@ -7,18 +7,15 @@
 
 ### Added
 
-- **Narrative semantic contract (ADR-041, #227-#230):** `to_json()` and
-  `to_json_stream()` now add `metadata.narrative_context` to each explanation
-  (problem type, the class a probability refers to, threshold, requested
-  percentiles and reject/defer state, each only when CE has established it).
-  The extension is additive: no existing key changes, and payloads without it
-  still load. New `calibrated_explanations.explanations.build_narrative_spec`
-  returns an immutable, versioned `NarrativeSpec` with the prediction, every
-  rule's intervals, source references and qualifiers, in ADR-042 order. It
-  copies values without rounding, marks open one-sided interval endpoints as
-  unbounded (ADR-021), raises `ValidationError` on invalid or contradictory
-  data, and gives identical canonical JSON for identical input. It adds no
-  dependency and makes no network calls.
+- **Narrative context in explanation payloads (ADR-041, #227, #228):**
+  `to_json()` and `to_json_stream()` now add `metadata.narrative_context` to
+  each explanation (problem type, the class a probability refers to, threshold,
+  requested percentiles and reject/defer state, each only when CE has
+  established it). The extension is additive: no existing key changes, and
+  payloads without it still load. Together with the payload's prediction and
+  rule values and `canonical_rule_indices` (below), it is what custom narration
+  of a stored explanation starts from; CE adds no separate narrative record. It
+  adds no dependency and makes no network calls.
 - **Public canonical rule selection (ADR-042 D17, #204):**
   `calibrated_explanations.explanations.canonical_rule_indices(payload, *,
   rnk_metric=None, rnk_weight=0.5, filter_top=None)` returns the rules that the
@@ -123,8 +120,8 @@
   error.
 - **Behaviour change: canonical rule ranking (ADR-042, #204, v1.1.0):** one
   internal ranking now orders rules for `__repr__`, plots (single, collection
-  and multiclass), `to_narrative()` and its fallback, `build_narrative_spec`,
-  and conjunction candidates (batched and legacy). Order is strongest first and
+  and multiclass), `to_narrative()` and its fallback, conjunction candidates
+  (batched and legacy) and `canonical_rule_indices`. Order is strongest first and
   deterministic; serialized payloads keep native rule order.
   - *Factual:* still ranked by `abs(weight)`. Exact ties now go to the
     **narrower** weight interval (was: wider), then the lower rule index (was:

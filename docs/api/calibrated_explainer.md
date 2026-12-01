@@ -196,13 +196,3 @@ match the original plot. See
 ```{eval-rst}
 .. autofunction:: calibrated_explanations.explanations.canonical_rule_indices
 ```
-
-## Narrative facts
-
-`build_narrative_spec` turns one serialized explanation into an immutable
-`NarrativeSpec` (ADR-041). See [Generate narratives](../foundations/how-to/to_narrative.md).
-
-```{eval-rst}
-.. automodule:: calibrated_explanations.explanations.narrative_spec
-   :members: build_narrative_spec, NarrativeSpec, NarrativeRuleFact, NarrativeInterval
-```

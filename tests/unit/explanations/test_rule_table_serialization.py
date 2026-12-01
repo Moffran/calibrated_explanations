@@ -357,3 +357,32 @@ def test_should_not_mix_rule_table_values_with_feature_indexed_arrays():
         {"predict": 0.51},
         {"predict": 0.52},
     ]
+
+
+@pytest.mark.parametrize(
+    ("method", "thresholded"),
+    [("explain_factual", False), ("explore_alternatives", False), ("explain_factual", True)],
+)
+def test_should_serialize_the_calibrated_prediction_without_rounding(
+    regression_explainer_and_test, method, thresholded
+):
+    """The payload prediction restates predict()/predict_proba() unrounded (ADR-005, ADR-021)."""
+    explainer, x_test = regression_explainer_and_test
+    kwargs = {"threshold": float(np.median(explainer.y_cal))} if thresholded else {}
+    if thresholded:
+        expected, (low, high) = explainer.predict_proba(x_test, uq_interval=True, **kwargs)
+        expected = expected[:, 1]
+    else:
+        expected, (low, high) = explainer.predict(x_test, uq_interval=True)
+
+    payloads = json.loads(json.dumps(getattr(explainer, method)(x_test, **kwargs).to_json()))[
+        "explanations"
+    ]
+
+    assert len(payloads) == len(x_test)
+    for i, payload in enumerate(payloads):
+        prediction = payload["prediction"]
+        assert prediction["predict"] == pytest.approx(expected[i], rel=1e-12)
+        assert (prediction["low"], prediction["high"]) == pytest.approx(
+            (low[i], high[i]), rel=1e-12
+        )

@@ -188,8 +188,6 @@ def test_should_return_documented_narrative_formats_offline(factual_explanations
     """Verify the existing narrative entry points keep their formats with networking blocked (ADR-041)."""
     pd = pytest.importorskip("pandas")
 
-    from calibrated_explanations.explanations import build_narrative_spec
-
     single = factual_explanations[0]
     expected = {"dataframe": pd.DataFrame, "text": str, "html": str, "markdown": str}
 
@@ -201,5 +199,3 @@ def test_should_return_documented_narrative_formats_offline(factual_explanations
     assert isinstance(factual_explanations.to_dataframe(), pd.DataFrame)
     assert isinstance(single.narrate(output_format="text"), str)
     assert isinstance(factual_explanations.plot(style="narrative", output="dict"), list)
-    spec = build_narrative_spec(factual_explanations.to_json()["explanations"][0])
-    assert spec.context["problem_type"] == "binary_classification"

@@ -3,8 +3,8 @@
 Two groups of tests:
 
 * semantics on small hand-written payloads (ranking keys, knobs, ``filter_top``,
-  ties, non-finite values and errors), moved here from the ``NarrativeSpec``
-  ranking tests so that they survive its removal (#230);
+  ties, non-finite values and errors), the public home of the stored-payload
+  ranking checks (#204, #230);
 * parity (D17.11): on real explanations, the indices equal the rules the live
   single-explanation plot hands to its renderer and the rules the narrative
   describes, before and after a JSON round trip.

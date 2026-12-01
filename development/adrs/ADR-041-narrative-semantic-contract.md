@@ -5,7 +5,7 @@ status: "accepted"
 description: "Governing the minimal semantic contract for offline explanation narration without a separate narrative fact model."
 superseded_by: []
 ---
-> **Status note (2026-11-25):** Last edited 2026-11-25 (revised: no separate `NarrativeSpec` contract; canonical selection via ADR-042 D17; #227) · Archive after: Retain indefinitely as architectural record · Implementation window: v1.1.0 (#227-#230, #232).
+> **Status note (2026-11-25):** Last edited 2026-12-01 (adoption completed: #262, #204, #229 and #230 implemented; 2026-11-25: revised to no separate `NarrativeSpec` contract, canonical selection via ADR-042 D17, #227) · Archive after: Retain indefinitely as architectural record · Implementation window: v1.1.0 (#227-#230, #232).
 
 # ADR-041: Minimal Narrative Semantic Contract
 
@@ -233,18 +233,18 @@ predictions and intervals, and ranks carry no guarantee (ADR-042 D14).
 
 - v1.1.0: #228 (`narrative_context`, done), #232 (offline narration
   compatibility, done).
-- #229 removes the `NarrativeSpec` types, `NARRATIVE_SPEC_VERSION`, their
-  exports, API docs, how-to section and `CHANGELOG.md` wording.
-- #262 makes serialized rule values come from the rule itself (D1).
-- #204 adds `canonical_rule_indices` (ADR-042 D17) and moves the spec's
-  ranking, tie, unbounded-endpoint and missing-context tests onto it.
-- #230 then removes `build_narrative_spec` and its validation, ranking glue
-  and canonical-JSON helpers, deletes the spec-only tests and updates the
-  T9/T10 task-verification lists.
+- #262 (done): serialized rule values come from the rule itself (D1).
+- #204 (done): `canonical_rule_indices` (ADR-042 D17); the spec's ranking,
+  tie, unbounded-endpoint and missing-context tests moved onto it.
+- #229 and #230 (done 2026-12-01): the `NarrativeSpec` types,
+  `NARRATIVE_SPEC_VERSION`, `build_narrative_spec`, its validation, ranking
+  glue and canonical-JSON helpers, their exports, API docs, how-to section and
+  `CHANGELOG.md` wording are removed, together with the spec-only tests.
 - No deprecation: the removed names were never released.
-- Verification: `tests/unit/explanations/test_narrative_spec.py` (its
-  `narrative_context` tests, relocated as #230 decides) and
-  `tests/capabilities/test_narrative_contracts.py`.
+- Verification: `tests/unit/explanations/test_narrative_context.py`
+  (`narrative_context`), `tests/unit/explanations/test_rule_table_serialization.py`
+  (payload values), `tests/unit/explanations/test_canonical_rule_indices.py`
+  (D17) and `tests/capabilities/test_narrative_contracts.py`.
 
 ## Open Questions
 
