@@ -183,6 +183,20 @@ alternative_explanation.plot()
 
 Entry-point tier: Tier 3.
 
+## Canonical rule selection
+
+`canonical_rule_indices` returns the rules that CE's own plot and narrative
+select for one stored explanation payload, strongest first, as indices into the
+payload's `rules` array (ADR-042 D17). It needs no model, explainer or
+calibration data, and it does not reorder the payload. Payloads written before
+v1.1.0 can carry misaligned rule values (#262), so for them the result need not
+match the original plot. See
+[Generate narratives](../foundations/how-to/to_narrative.md#canonical-rule-selection-from-a-stored-payload).
+
+```{eval-rst}
+.. autofunction:: calibrated_explanations.explanations.canonical_rule_indices
+```
+
 ## Narrative facts
 
 `build_narrative_spec` turns one serialized explanation into an immutable

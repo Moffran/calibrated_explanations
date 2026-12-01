@@ -190,7 +190,8 @@ def is_link_like(path: Path) -> bool:
     """Return True for symbolic links and Windows junctions/reparse points."""
     try:
         info = os.lstat(path)
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):
+        # A missing path, or one below a regular file (ENOTDIR on POSIX), is no link.
         return False
     if stat.S_ISLNK(info.st_mode):
         return True

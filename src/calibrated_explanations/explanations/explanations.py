@@ -31,7 +31,7 @@ from ..utils import EntropyDiscretizer, RegressorDiscretizer, prepare_for_saving
 from ..utils.deprecations import deprecate
 from ..utils.exceptions import ValidationError
 from ..utils.helper import calculate_metrics
-from ._ranking import rank_rules
+from ._ranking import select_rules
 from .explanation import AlternativeExplanation, FactualExplanation, FastExplanation
 from .models import Explanation as DomainExplanation
 from .models import from_legacy_dict as _from_legacy_dict
@@ -3108,14 +3108,34 @@ class MultiClassCalibratedExplanations(CalibratedExplanations):
                             ex._check_preconditions()
                     predicts = [getattr(ex, "prediction", None) for ex in class_explanations_list]
 
-                filter_top = [len(alternative["rule"]) for alternative in alternatives]
-                """if filter_top is None:
-                    filter_top = num_features_to_show_list
-                else:
-                    filter_top = [filter_top for factual in factuals]
-                filter_top = [np.min([num_features_to_show, filter_]) for num_features_to_show, filter_ in zip(num_features_to_show_list,filter_top)]"""
+                # ADR-042 D17.7: each class shows the selection of its own
+                # single-explanation plot: the canonical filter_top prefix, then
+                # the removal of alternatives identical to that class's prediction.
+                if filter_top is not None and filter_top <= 0:
+                    warnings.warn(
+                        f"The explanation has no rules to plot. The index of the instance is {i}",
+                        stacklevel=2,
+                    )
+                    return
+                features_list_to_plot = [
+                    list(
+                        reversed(
+                            select_rules(
+                                alternative,
+                                kind="alternative",
+                                rnk_metric=rnk_metric,
+                                rnk_weight=rnk_weight,
+                                base=(predict["predict"], predict["low"], predict["high"]),
+                                probability_task=True,
+                                top_k=None if filter_top is None else int(filter_top),
+                            )
+                        )
+                    )
+                    for alternative, predict in zip(alternatives, predicts, strict=False)
+                ]
+                num_to_show_list = [len(selected) for selected in features_list_to_plot]
 
-                if len(filter_top) <= 0:
+                if sum(num_to_show_list) <= 0:
                     warnings.warn(
                         f"The explanation has no rules to plot. The index of the instance is {i}",
                         stacklevel=2,
@@ -3138,23 +3158,6 @@ class MultiClassCalibratedExplanations(CalibratedExplanations):
                         "classes": alternative["classes"],
                     }
                     for alternative in alternatives
-                ]
-
-                # ADR-042: canonical ranking per class, passed strongest last as before.
-                features_list_to_plot = [
-                    list(
-                        reversed(
-                            rank_rules(
-                                alternative,
-                                kind="alternative",
-                                rnk_metric=rnk_metric,
-                                rnk_weight=rnk_weight,
-                                base_predict=predict["predict"],
-                                probability_task=True,
-                            )
-                        )
-                    )
-                    for alternative, predict in zip(alternatives, predicts, strict=False)
                 ]
 
                 if "style" in kwargs and kwargs["style"] == "triangular":
@@ -3197,7 +3200,7 @@ class MultiClassCalibratedExplanations(CalibratedExplanations):
                     predicts,
                     feature_predicts,
                     features_list_to_plot,
-                    num_to_show_list=filter_top,
+                    num_to_show_list=num_to_show_list,
                     colors=colors,
                     column_names_list=column_names_list,
                     title=title,

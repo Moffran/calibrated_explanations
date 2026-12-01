@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from typing import Any, Mapping
 
 import numpy as np
@@ -23,15 +22,14 @@ def _as_float(value: Any) -> float:
 
 
 def _assert_close(actual: Any, expected: Any, label: str) -> None:
-    """Assert numeric equality while handling infinite bounds cleanly."""
+    """Assert exact equality: serialization copies values, it never recomputes them.
+
+    Even a last-bit difference could change ranking or tie-breaking (ADR-042), so no
+    tolerance is used. Infinite endpoints compare equal by value and sign.
+    """
     act = _as_float(actual)
     exp = _as_float(expected)
-    if math.isinf(exp):
-        assert math.isinf(act) and (act > 0) == (exp > 0), f"{label}: expected {exp}, got {act}"
-    else:
-        assert math.isclose(act, exp, rel_tol=1e-9, abs_tol=1e-9), (
-            f"{label}: expected {exp}, got {act}"
-        )
+    assert act == exp, f"{label}: expected {exp!r}, got {act!r}"
 
 
 def _assert_payload_matches_live_rules(
@@ -275,3 +273,87 @@ def test_should_serialize_one_sided_regression_rules_and_preserve_infinities(
         _assert_payload_matches_live_rules(roundtripped["explanations"][0], collection[0])
         _assert_payload_matches_live_rules(streamed[0], collection[0])
         _assert_domain_matches_live_rules(exported.explanations[0], collection[0])
+
+
+def test_should_serialize_thresholded_regression_rule_values_from_rule_table(
+    regression_explainer_and_test,
+):
+    """Thresholded (probabilistic) regression exports match the live rule table."""
+    explainer, x_test = regression_explainer_and_test
+    threshold = float(np.median(explainer.y_cal))
+    factual = explainer.explain_factual(x_test, threshold=threshold, features_to_ignore=[0])
+    alternative = explainer.explore_alternatives(x_test, threshold=threshold)
+
+    for collection in (factual, alternative):
+        payload = collection.to_json()
+        roundtripped = json.loads(json.dumps(payload))
+        exported = CalibratedExplanations.from_json(roundtripped)
+        streamed = _extract_stream_explanations(collection)
+
+        assert len(roundtripped["explanations"]) == len(collection)
+        for idx, live_exp in enumerate(collection):
+            _assert_payload_matches_live_rules(roundtripped["explanations"][idx], live_exp)
+            _assert_payload_matches_live_rules(streamed[idx], live_exp)
+            _assert_domain_matches_live_rules(exported.explanations[idx], live_exp)
+
+
+def test_should_serialize_multiclass_single_label_rule_values(multiclass_explainer_and_test):
+    """Multiclass explanations for the predicted class match the live rule table."""
+    explainer, x_test = multiclass_explainer_and_test
+    for collection in (
+        explainer.explain_factual(x_test, features_to_ignore=[0]),
+        explainer.explore_alternatives(x_test),
+    ):
+        roundtripped = json.loads(json.dumps(collection.to_json()))
+        exported = CalibratedExplanations.from_json(roundtripped)
+        assert len(roundtripped["explanations"]) == len(collection)
+        for idx, live_exp in enumerate(collection):
+            _assert_payload_matches_live_rules(roundtripped["explanations"][idx], live_exp)
+            _assert_domain_matches_live_rules(exported.explanations[idx], live_exp)
+
+
+def _rule_table_payload(n_rules: int, n_values: int) -> dict[str, Any]:
+    """Build a payload whose rule table carries per-rule values."""
+    return {
+        "task": "classification",
+        "prediction": {"predict": 0.7, "low": 0.6, "high": 0.8},
+        "rules": {
+            "rule": [f"x{i} <= 1.0" for i in range(n_rules)],
+            "feature": list(range(n_rules)),
+            "weight": [0.1 * (j + 1) for j in range(n_values)],
+            "predict": [0.5 + 0.01 * j for j in range(n_rules)],
+        },
+        "feature_weights": {"predict": [9.0] * n_rules},
+        "feature_predict": {"predict": [9.0] * n_rules, "low": [9.0] * n_rules},
+    }
+
+
+def test_should_reject_ragged_rule_table_values_instead_of_padding():
+    """A rule-table value array with the wrong length raises rather than reusing a value."""
+    from calibrated_explanations.explanations.models import from_legacy_dict
+    from calibrated_explanations.utils.exceptions import ValidationError
+
+    with pytest.raises(ValidationError) as excinfo:
+        from_legacy_dict(0, _rule_table_payload(n_rules=3, n_values=2))
+
+    assert excinfo.value.details == {"field": "weight", "expected": 3, "actual": 2}
+
+
+def test_should_not_mix_rule_table_values_with_feature_indexed_arrays():
+    """When the rule table carries values, feature-indexed arrays are never consulted."""
+    from calibrated_explanations.explanations.models import from_legacy_dict
+
+    domain = from_legacy_dict(0, _rule_table_payload(n_rules=3, n_values=3))
+
+    assert [r.rule_weight for r in domain.rules] == [
+        {"predict": 0.1},
+        {"predict": 0.2},
+        {"predict": 0.1 * 3},
+    ]
+    # predict_low/high are absent from the rule table, so they stay absent instead of
+    # being filled from the feature-indexed ``feature_predict`` arrays.
+    assert [r.rule_prediction for r in domain.rules] == [
+        {"predict": 0.5},
+        {"predict": 0.51},
+        {"predict": 0.52},
+    ]

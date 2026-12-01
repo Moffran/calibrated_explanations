@@ -59,7 +59,12 @@ cycle.
 
 ## Rule fields (per entry in `rules`)
 
-Each serialized rule's `rule_weight` (`{predict, low, high}`) and `rule_prediction` (`{predict, low, high}`) are taken from the matching entry in the explanation's rule table (`conjunctive_rules` when conjunctive rules are present, otherwise `rules` / `get_rules()`), reading `weight`/`weight_low`/`weight_high` and `predict`/`predict_low`/`predict_high` respectively. Legacy dict payloads that omit per-rule keys fall back to `feature_weights` / `feature_predict`.
+`rules` keeps the explanation's native rule-table order; it is not a ranking
+(ADR-042 D13). `calibrated_explanations.explanations.canonical_rule_indices`
+returns the indices of the rules CE's plot and narrative select, strongest
+first.
+
+Each serialized rule's `rule_weight` (`{predict, low, high}`) and `rule_prediction` (`{predict, low, high}`) are taken from the matching entry in the explanation's rule table (`conjunctive_rules` when conjunctive rules are present, otherwise `rules` / `get_rules()`), reading `weight`/`weight_low`/`weight_high` and `predict`/`predict_low`/`predict_high` respectively. When the rule table carries any of these keys, every present key must hold exactly one value per rule; a ragged rule table is rejected with `ValidationError` rather than padded, and missing keys stay absent instead of being filled from the feature-indexed arrays. Only legacy dict payloads that carry none of these per-rule keys fall back to `feature_weights` / `feature_predict` (with the historical ragged-array tolerance).
 
 - `feature` (integer or array of integers for conjunctive rules): feature index or indices.
 - `rule` (string): human-readable rule string representing the condition (factual for factual explanations, alternative for alternative explanations).

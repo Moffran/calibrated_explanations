@@ -12,6 +12,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # pragma: no cover - import-time only
+    from ._ranking import canonical_rule_indices
     from .adapters import domain_to_legacy, legacy_to_domain
     from .explanation import (
         AlternativeExplanation,
@@ -49,6 +50,7 @@ __all__ = (
     "from_legacy_dict",
     "legacy_to_domain",
     "domain_to_legacy",
+    "canonical_rule_indices",
     "NarrativeSpec",
     "build_narrative_spec",
 )
@@ -69,6 +71,7 @@ _NAME_TO_MODULE = {
     "from_legacy_dict": ("models", "from_legacy_dict"),
     "legacy_to_domain": ("adapters", "legacy_to_domain"),
     "domain_to_legacy": ("adapters", "domain_to_legacy"),
+    "canonical_rule_indices": ("_ranking", "canonical_rule_indices"),
     "NarrativeSpec": ("narrative_spec", "NarrativeSpec"),
     "build_narrative_spec": ("narrative_spec", "build_narrative_spec"),
 }

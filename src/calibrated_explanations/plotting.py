@@ -2569,6 +2569,9 @@ def _plot_alternative_dict(  # pragma: no cover  # ADR-023: multiclass visualiza
         alpha_val = float(config["colors"]["alpha"])
         pos_color = colors[i]
         ax_main = subfigures[i].add_subplot(111)
+        # After the ADR-042 D17.7 selection a class can show no rules; it then
+        # draws an empty panel instead of reusing another class's rows.
+        x = np.array([])
         # Plot the base prediction in black/grey
         if num_to_show > 0:
             # Fill original Venn Abers interval
@@ -2656,13 +2659,18 @@ def _plot_alternative_dict(  # pragma: no cover  # ADR-023: multiclass visualiza
                 main_twin_column_names.append(instance[i])
 
         ax_main.set_yticks(range(1))
-        ax_main.set_yticklabels(labels=[main_column_names[i]])  # \
+        # ``i`` is the last plotted rule index here (the loop above rebinds it).
+        # The per-class selection can hold fewer rules than the rule table, so
+        # fall back to an empty label instead of indexing past the collected names.
+        ax_main.set_yticklabels(labels=[main_column_names[i] if i < len(main_column_names) else ""])
         ax_main.set_ylim(-0.5, x[-1] + 0.5 if len(x) > 0 else 0.5)
         ax_main.set_xlim([0, 1])
 
         ax_main_twin = ax_main.twinx()
         ax_main_twin.set_yticks(range(1))
-        ax_main_twin.set_yticklabels(labels=[main_twin_column_names[i]])
+        ax_main_twin.set_yticklabels(
+            labels=[main_twin_column_names[i] if i < len(main_twin_column_names) else ""]
+        )
         ax_main_twin.set_ylim(-0.5, x[-1] + 0.5 if len(x) > 0 else 0.5)
 
     ax_main_twin.set_ylabel("Alternative rules")

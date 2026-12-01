@@ -19,6 +19,19 @@
   unbounded (ADR-021), raises `ValidationError` on invalid or contradictory
   data, and gives identical canonical JSON for identical input. It adds no
   dependency and makes no network calls.
+- **Public canonical rule selection (ADR-042 D17, #204):**
+  `calibrated_explanations.explanations.canonical_rule_indices(payload, *,
+  rnk_metric=None, rnk_weight=0.5, filter_top=None)` returns the rules that the
+  single-explanation `plot()` and `to_narrative()` select for one stored
+  explanation payload (an entry of `to_json()["explanations"]`, also after a JSON
+  round trip), as strongest-first indices into its `rules` array. It needs no
+  model, explainer or calibration data, delegates to the same ranking as the
+  plots and narratives, and returns a plain `list[int]` (no scores or ranking
+  schema); the payload keeps its native rule order. Invalid arguments, missing
+  or non-numeric rule values and the `ensured` ranking of a regression
+  alternative without `metadata.narrative_context` raise `ValidationError`.
+  Payloads written before v1.1.0 can carry misaligned rule values (#262), so for
+  them the selection need not match the original plot.
 
 ### Changed
 
@@ -32,7 +45,10 @@
   `rule_prediction` values for factual rules (when features are ignored or have
   zero weight), alternative rules, and conjunctive rules; v1.1.0 payloads match
   the live rule table. Schema fields, rule order, rule count and
-  `metadata.narrative_context` are unchanged.
+  `metadata.narrative_context` are unchanged. A rule table whose per-rule
+  value arrays do not hold exactly one value per rule now raises
+  `ValidationError` instead of reusing the last value; legacy payloads without
+  per-rule values keep the feature-array fallback.
 - **Self-maintaining instruction indexes (#263, v1.1.0):** ADRs, engineering
   standards and canonical skills now carry minimal machine-readable metadata and
   generate their discovery indexes through
@@ -147,6 +163,12 @@
     without normalisation; choose `rnk_weight` for your task.
   - FAST explanations are ranked, narrated and deprecated exactly as factual
     ones throughout.
+  - *Multiclass multi-label alternative plot:* each class now shows the
+    selection of its own single-explanation plot, as `to_narrative()` already
+    describes it: the canonical `filter_top` prefix (default 10, previously
+    ignored, so every rule was shown) and then the removal of alternatives
+    identical to that class's prediction. The multi-label factual plot, which
+    groups rules by text across classes, is unchanged (ADR-042 D17.7).
 - **One-sided CPS intervals now expose unbounded endpoints (#237, v1.1.0):**
   percentile requests with an open end return `-inf` or `inf` instead of a
   finite calibration-target minimum or maximum. Existing interval keys and

@@ -458,7 +458,7 @@ class NarrativeGenerator:
 
         # ADR-042 D9/D16: one canonical ranking, a global top-k prefix and the
         # plot's filtering; grouping below only partitions that ordered selection.
-        from ..explanations._ranking import rank_rules, validate_top_k
+        from ..explanations._ranking import is_base_identical, rank_rules, validate_top_k
 
         kind = "alternative" if explanation_type == "alternative" else "factual"
         top_k = validate_top_k(filter_top)
@@ -502,10 +502,8 @@ class NarrativeGenerator:
             ordered = [
                 r
                 for r in ordered
-                if not (
-                    np.isclose(r["predict"], bp)
-                    and np.isclose(r["predict_low"], bl)
-                    and np.isclose(r["predict_high"], bh)
+                if not is_base_identical(
+                    r["predict"], r["predict_low"], r["predict_high"], (bp, bl, bh)
                 )
             ]
 

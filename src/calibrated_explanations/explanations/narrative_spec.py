@@ -23,7 +23,7 @@ from typing import Any, Mapping
 
 from ..utils import median_containment_sides
 from ..utils.exceptions import ValidationError
-from ._ranking import rank_rules, resolve_metric
+from ._ranking import is_probability_ranking, rank_rules, resolve_metric
 
 NARRATIVE_SPEC_VERSION = "1.0.0"
 
@@ -423,13 +423,7 @@ def _canonical_order(
     are passed to the ranker rather than the reported placeholder values.
     """
     metric, weight = resolve_metric(explanation_type, rnk_metric, rnk_weight)
-    probability_task = task == "classification" or problem_type == "probabilistic_regression"
-    if metric == "ensured" and not probability_task and problem_type != "regression":
-        raise ValidationError(
-            "The ensured ranking of a regression alternative needs "
-            "metadata.narrative_context to know whether it is thresholded",
-            details={"param": "rnk_metric", "value": metric},
-        )
+    probability_task = is_probability_ranking(explanation_type, metric, task, problem_type)
 
     def _prediction(fact: NarrativeRuleFact) -> NarrativeInterval:
         return fact.prediction if fact.prediction is not None else prediction
