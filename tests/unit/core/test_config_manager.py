@@ -381,3 +381,45 @@ def test_should_snapshot_ce_parallel_env_at_construction_time() -> None:
     mgr_off = ConfigManager(env_snapshot={}, pyproject_snapshot=_EMPTY_PYPROJECT)
     cfg_off = ParallelConfig.from_env(config_manager=mgr_off)
     assert cfg_off.enabled is False
+
+
+# ---------------------------------------------------------------------------
+# #207 - sensitive values stay out of config diagnostics and governance events
+# ---------------------------------------------------------------------------
+
+_SENTINEL = "SENTINEL-config-9b2d"
+
+
+def test_should_redact_schema_marked_and_nested_plugin_config_without_mutation(caplog) -> None:
+    plugin_config = {
+        "endpoint": _SENTINEL,  # not secret-like by name; marked by the schema
+        "connection": {"Auth-Token": _SENTINEL, "retries": [{"password": _SENTINEL}], "port": 1},
+        "threshold": 0.2,
+    }
+    pyproject = {**_EMPTY_PYPROJECT, "plugin_configs": {"example.plugin": plugin_config}}
+    original = json.loads(json.dumps(pyproject))
+    manager = ConfigManager(env_snapshot={}, pyproject_snapshot=pyproject)
+
+    with caplog.at_level("INFO", logger="calibrated_explanations.governance.config"):
+        snapshot = manager.export_effective(
+            plugin_config_schemas={
+                "example.plugin": {"version": 1, "keys": {"endpoint": {"sensitive": True}}}
+            }
+        )
+
+    exported = snapshot.values["effective.plugin_config.example.plugin"]
+    assert exported == {
+        "endpoint": "<redacted>",
+        "connection": {
+            "Auth-Token": "<redacted>",
+            "retries": [{"password": "<redacted>"}],
+            "port": 1,
+        },
+        "threshold": 0.2,
+    }
+    assert _SENTINEL not in json.dumps(dict(snapshot.values), default=str)
+    assert pyproject == original
+    assert manager.plugin_config("example.plugin")["endpoint"] == _SENTINEL  # runtime value kept
+    assert caplog.records  # the export event is still emitted
+    for record in caplog.records:
+        assert _SENTINEL not in json.dumps(record.__dict__, default=str)

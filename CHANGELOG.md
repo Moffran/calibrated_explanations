@@ -201,6 +201,25 @@
   agent guide and `notebooks/quickstart_guarded.ipynb` no longer use or mention
   the module.
 
+### Security
+
+- **Sensitive values in governance events and config diagnostics (#207,
+  ADR-034, ADR-028, STD-005):** one internal key-based redaction policy
+  (`calibrated_explanations.utils.redaction`) now serves the effective-config
+  export, plugin governance event `details` and feature-filter governance
+  records. Values under secret-like keys are replaced by `"<redacted>"`
+  case-insensitively at any depth of nested mappings and lists, before the
+  event is validated, returned or logged; secrets are never hashed and the
+  input is not modified. Schema-marked plugin config keys are now also
+  redacted in the raw `env.CE_PLUGIN_CONFIG_JSON` and `pyproject.plugin_configs`
+  export snapshots, not only in the effective plugin config. Checksum-failure
+  and feature-filter governance events no longer copy exception messages into
+  `reason`: they carry a fixed reason with the existing reason code and
+  structured details (`error_type`, `param`, expected and computed digests).
+  Event schemas are unchanged. Limits: redaction is key-based and does not
+  detect secrets or personal data in free text; operational debug logs and
+  exceptions raised to the caller are unchanged.
+
 ## [v1.0.2](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.0.2) - 2026-10-20
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.0.1...v1.0.2)

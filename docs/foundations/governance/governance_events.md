@@ -186,4 +186,24 @@ strings, or raw pyproject payload blobs. In particular, `validation_failure`
 details are restricted to location and issue-count metadata (see ADR-034 Open
 Item 1 in `development/adrs/ADR-034-centralized-configuration-management.md`).
 
+### Sensitive values (v1.1.0)
+
+- Plugin governance event `details`, and the extra fields of feature-filter
+  governance records, pass through one shared key-based redaction before the
+  event is validated, returned or logged. A value is replaced by
+  `"<redacted>"` when its key, at any depth of nested objects and arrays,
+  contains `secret`, `token`, `password`, `credential`, `api_key`, `apikey`,
+  `private_key`, `license_key` or `access_key` (case-insensitive, `-` read as
+  `_`). The marker is the same for every value; secrets are never hashed.
+- `reason` is a controlled message and never an exception message. A checksum
+  failure reports `reason_code: "checksum_validation_failed"`, the fixed
+  reason `"Plugin checksum validation failed"` and only structured details:
+  `error_type`, `param`, the expected and computed SHA-256 digests, or the
+  offending type. A feature-filter fallback reports a fixed reason and
+  `error_type`.
+- Limits: redaction inspects keys, not free text or values. It does not detect
+  secrets or personal data inside strings, identifiers or messages, so keep
+  such data out of plugin metadata and event details. Operational (non-governance)
+  debug logs and exception messages raised to the caller are not rewritten.
+
 Entry-point tier: Tier 3

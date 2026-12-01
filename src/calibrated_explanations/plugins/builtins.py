@@ -650,7 +650,8 @@ class _ExecutionExplanationPluginBase(_LegacyExplanationBase):
                         emit_feature_filter_governance_event(
                             decision="filter_skipped",
                             level=level,
-                            reason=str(exc_inner),
+                            reason="FAST-based feature filter disabled",
+                            error_type=type(exc_inner).__name__,
                             strict=cfg.strict_observability,
                             mode=self._mode,
                         )
@@ -688,7 +689,8 @@ class _ExecutionExplanationPluginBase(_LegacyExplanationBase):
                 emit_feature_filter_governance_event(
                     decision="filter_error",
                     level=level,
-                    reason=str(exc_cfg),
+                    reason="FAST feature filter configuration failed",
+                    error_type=type(exc_cfg).__name__,
                     strict=cfg.strict_observability,
                     mode=self._mode,
                 )

@@ -15,6 +15,7 @@ from uuid import uuid4
 
 from ..logging import ensure_logging_context_filter, get_logging_context, logging_context
 from ..utils.exceptions import ValidationError
+from ..utils.redaction import redact
 
 try:  # Optional dependency
     import jsonschema  # type: ignore
@@ -261,7 +262,12 @@ def build_plugin_governance_event(
     invocation_id: str | None = None,
     details: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Construct and validate a plugin-governance event envelope."""
+    """Construct and validate a plugin-governance event envelope.
+
+    Values under secret-like keys in ``details``, at any depth, are replaced by
+    ``"<redacted>"`` (:mod:`calibrated_explanations.utils.redaction`). ``reason``
+    is not scanned: pass a controlled message, not exception text.
+    """
     if decision not in PLUGIN_GOVERNANCE_DECISIONS:
         raise ValidationError(
             "unsupported governance decision",
@@ -286,7 +292,10 @@ def build_plugin_governance_event(
         "request_id": context.get("request_id"),
         "tenant_id": context.get("tenant_id"),
         "plugin_identifier": context.get("plugin_identifier") or identifier,
-        "details": dict(details) if details else None,
+        # Secret-like keys are redacted before the event is validated, returned or
+        # logged (ADR-034); ``reason`` must be a controlled message, never raw
+        # exception text, because free text is not scanned.
+        "details": redact(details) if details else None,
     }
     validate_governance_event(payload)
     return payload

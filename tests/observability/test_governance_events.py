@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 
 import numpy as np
@@ -10,7 +11,10 @@ from calibrated_explanations.core.explain._feature_filter import (
     compute_filtered_features_to_ignore,
     emit_feature_filter_governance_event,
 )
-from calibrated_explanations.governance.events import validate_governance_event
+from calibrated_explanations.governance.events import (
+    emit_plugin_governance_event,
+    validate_governance_event,
+)
 from calibrated_explanations.logging import logging_context
 from calibrated_explanations.plugins import registry
 from calibrated_explanations.utils.exceptions import ValidationError
@@ -532,3 +536,171 @@ def test_should_emit_operational_and_governance_feature_filter_records_when_stri
     payload = {key: getattr(governance_record, key) for key in governance_record.__dict__}
     forbidden_keys = {"features", "labels", "prediction", "plugin_meta", "raw_input", "X", "y"}
     assert forbidden_keys.isdisjoint(payload.keys())
+
+
+# ---------------------------------------------------------------------------
+# #207 - sensitive values stay out of governance payloads and log records
+# ---------------------------------------------------------------------------
+
+SENTINEL = "SENTINEL-governance-5c1e"
+
+
+def _record_extras(record: logging.LogRecord) -> dict:
+    standard = set(logging.makeLogRecord({}).__dict__)
+    return {key: value for key, value in record.__dict__.items() if key not in standard}
+
+
+def _assert_sentinel_absent(payload: object, record: logging.LogRecord) -> None:
+    """Check the returned payload, the record extras and both serialized forms."""
+    assert SENTINEL not in json.dumps(payload, default=str)
+    assert SENTINEL not in json.dumps(_record_extras(record), default=str)
+    assert SENTINEL not in logging.Formatter("%(message)s %(reason)s").format(record)
+
+
+def test_should_redact_nested_secret_details_in_returned_and_logged_plugin_events(
+    caplog: pytest.LogCaptureFixture,
+):
+    details = {
+        "param": "identifier",
+        "auth": {"API_TOKEN": SENTINEL, "region": "eu"},
+        "attempts": [{"password": SENTINEL, "attempt": 1}],
+    }
+    original = json.loads(json.dumps(details))
+
+    with caplog.at_level("INFO", logger="calibrated_explanations.governance.plugins"):
+        payload = emit_plugin_governance_event(
+            decision="denied_registration",
+            identifier="tests.redaction",
+            provider="tests",
+            source="manual",
+            trusted=False,
+            actor="test",
+            reason_code="denylist",
+            reason="Plugin identifier is denied via CE_DENY_PLUGIN",
+            details=details,
+        )
+
+    record = decision_records(caplog, "denied_registration")[-1]
+    validate_governance_event(payload)
+    _assert_sentinel_absent(payload, record)
+    assert details == original  # the caller mapping is not modified
+    assert payload["details"] == {
+        "param": "identifier",
+        "auth": {"API_TOKEN": "<redacted>", "region": "eu"},
+        "attempts": [{"password": "<redacted>", "attempt": 1}],
+    }
+    assert record.details == payload["details"]
+    # Safe metadata is untouched.
+    assert (payload["identifier"], payload["reason_code"], payload["provider"]) == (
+        "tests.redaction",
+        "denylist",
+        "tests",
+    )
+
+
+def test_should_keep_checksum_digests_but_not_the_exception_message_in_failure_events(
+    caplog: pytest.LogCaptureFixture,
+):
+    class Plugin:
+        plugin_meta = base_meta(name="tests.checksum.mismatch", checksum={"sha256": "deadbeef"})
+
+    with (
+        caplog.at_level("INFO", logger="calibrated_explanations.governance.plugins"),
+        pytest.raises(ValidationError, match="Checksum mismatch"),
+    ):
+        registry.register_explanation_plugin(
+            "tests.checksum.mismatch", Plugin(), metadata=Plugin.plugin_meta, source="manual"
+        )
+
+    record = decision_records(caplog, "checksum_failure")[-1]
+    payload = {key: getattr(record, key) for key in record.__dict__}
+    validate_governance_event(payload)
+    assert record.reason == "Plugin checksum validation failed"
+    assert record.reason_code == "checksum_validation_failed"
+    assert record.details["error_type"] == "ValidationError"
+    assert record.details["expected"] == "deadbeef"
+    assert len(record.details["actual"]) == 64  # the computed SHA-256, kept for diagnosis
+
+
+@pytest.mark.parametrize("path", ["register", "entrypoint"])
+def test_should_not_copy_exception_text_into_checksum_failure_events(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, path: str
+):
+    def leaky_verify(_plugin, _meta):
+        raise ValidationError(
+            f"checksum file at /home/{SENTINEL}/plugin.py unreadable",
+            details={"param": "checksum", "path": f"/home/{SENTINEL}"},
+        )
+
+    monkeypatch.setattr(registry, "_verify_plugin_checksum", leaky_verify)
+
+    class Plugin:
+        plugin_meta = base_meta(name="tests.checksum.leak")
+
+    class EntryPoint:
+        name = "tests.checksum.leak"
+        module = "tests_plugins_checksum_leak"
+        attr = "Plugin"
+        dist = type("Dist", (), {"name": "tests-provider"})()
+
+        def load(self):
+            return Plugin()
+
+    class EntryPoints:
+        def select(self, *, group):
+            return [EntryPoint()] if group == "calibrated_explanations.plugins" else []
+
+    with caplog.at_level("INFO", logger="calibrated_explanations.governance.plugins"):
+        if path == "register":
+            with pytest.raises(ValidationError):
+                registry.register_explanation_plugin(
+                    "tests.checksum.leak", Plugin(), metadata=Plugin.plugin_meta, source="manual"
+                )
+        else:
+            monkeypatch.setattr(registry.importlib_metadata, "entry_points", lambda: EntryPoints())
+            with pytest.warns(UserWarning):
+                registry.load_entrypoint_plugins(include_untrusted=True)
+
+    record = decision_records(caplog, "checksum_failure")[-1]
+    payload = {key: getattr(record, key) for key in record.__dict__}
+    validate_governance_event(payload)
+    _assert_sentinel_absent(_record_extras(record), record)
+    assert record.details == {"error_type": "ValidationError", "param": "checksum"}
+
+
+def test_should_not_copy_exception_text_into_feature_filter_governance_events(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+):
+    from sklearn.datasets import make_classification
+    from sklearn.ensemble import RandomForestClassifier
+
+    from calibrated_explanations import WrapCalibratedExplainer
+    from calibrated_explanations.api.config import ExplainerBuilder
+    from calibrated_explanations.plugins import builtins
+    from calibrated_explanations.utils.exceptions import ConfigurationError
+
+    x, y = make_classification(n_samples=200, n_features=6, random_state=0)
+    learner = RandomForestClassifier(n_estimators=5, random_state=0).fit(x[:100], y[:100])
+    config = (
+        ExplainerBuilder(learner)
+        .perf_parallel(False)
+        .perf_feature_filter(True, per_instance_top_k=3)
+        .build_config()
+    )
+    wrapper = WrapCalibratedExplainer.from_config(config)
+    wrapper.calibrate(x[100:180], y[100:180])
+
+    def leaky_filter(*_args, **_kwargs):
+        raise ConfigurationError(f"filter failed for secret {SENTINEL}")
+
+    monkeypatch.setattr(builtins, "compute_filtered_features_to_ignore", leaky_filter)
+    with caplog.at_level(logging.DEBUG, logger="calibrated_explanations.governance.feature_filter"):
+        explanations = wrapper.explain_factual(x[180:182])
+
+    assert len(explanations) == 2  # the filter falls back; explanation still works
+    records = [r for r in caplog.records if getattr(r, "decision", None) == "filter_skipped"]
+    assert records
+    record = records[-1]
+    _assert_sentinel_absent(_record_extras(record), record)
+    assert record.reason == "FAST-based feature filter disabled"
+    assert record.error_type == "ConfigurationError"

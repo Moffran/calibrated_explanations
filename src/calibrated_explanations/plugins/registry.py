@@ -317,6 +317,24 @@ def _verify_plugin_checksum(plugin: ExplainerPlugin, meta: Mapping[str, Any]) ->
     return True
 
 
+_CHECKSUM_FAILURE_REASON = "Plugin checksum validation failed"
+_CHECKSUM_FAILURE_DETAIL_KEYS = ("param", "expected_type", "actual_type", "expected", "actual")
+
+
+def _checksum_failure_details(exc: ValidationError) -> dict[str, Any]:
+    """Return safe governance metadata for a checksum failure (ADR-034, #207).
+
+    The event carries the exception type and an allowlist of structured fields
+    (the expected and computed SHA-256 digests or the offending type), never the
+    exception message, whose free text is not screened for sensitive values.
+    """
+    raw = getattr(exc, "details", None)
+    raw = raw if isinstance(raw, Mapping) else {}
+    details: dict[str, Any] = {"error_type": type(exc).__name__}
+    details.update({key: raw[key] for key in _CHECKSUM_FAILURE_DETAIL_KEYS if key in raw})
+    return details
+
+
 _EXPLANATION_PROTOCOL_VERSION = 1
 EXPLANATION_PROTOCOL_VERSION = _EXPLANATION_PROTOCOL_VERSION
 
@@ -1068,7 +1086,8 @@ def register_explanation_plugin(
                 trusted=bool(trusted),
                 actor="register_explanation_plugin",
                 reason_code="checksum_validation_failed",
-                reason=str(exc),
+                reason=_CHECKSUM_FAILURE_REASON,
+                details=_checksum_failure_details(exc),
             )
             raise
         if "checksum" in meta:
@@ -1277,7 +1296,8 @@ def register_interval_plugin(
                 trusted=bool(trusted),
                 actor="register_interval_plugin",
                 reason_code="checksum_validation_failed",
-                reason=str(exc),
+                reason=_CHECKSUM_FAILURE_REASON,
+                details=_checksum_failure_details(exc),
             )
             raise
         if "checksum" in meta:
@@ -1393,7 +1413,8 @@ def register_plot_builder(
             trusted=bool(trusted),
             actor="register_plot_builder",
             reason_code="checksum_validation_failed",
-            reason=str(exc),
+            reason=_CHECKSUM_FAILURE_REASON,
+            details=_checksum_failure_details(exc),
         )
         raise
     if "checksum" in meta:
@@ -1490,7 +1511,8 @@ def register_plot_renderer(
             trusted=bool(trusted),
             actor="register_plot_renderer",
             reason_code="checksum_validation_failed",
-            reason=str(exc),
+            reason=_CHECKSUM_FAILURE_REASON,
+            details=_checksum_failure_details(exc),
         )
         raise
     if "checksum" in meta:
@@ -1916,7 +1938,8 @@ def load_entrypoint_plugins(*, include_untrusted: bool = False) -> Tuple[Explain
                 trusted=bool(trusted),
                 actor="load_entrypoint_plugins",
                 reason_code="checksum_validation_failed",
-                reason=str(exc),
+                reason=_CHECKSUM_FAILURE_REASON,
+                details=_checksum_failure_details(exc),
             )
             continue
         if "checksum" in meta:
@@ -2279,7 +2302,8 @@ def _register_legacy_plugin(
             trusted=bool(trusted),
             actor="register",
             reason_code="checksum_validation_failed",
-            reason=str(exc),
+            reason=_CHECKSUM_FAILURE_REASON,
+            details=_checksum_failure_details(exc),
         )
         raise
     if "checksum" in meta:

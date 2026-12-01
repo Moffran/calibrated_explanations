@@ -13,6 +13,7 @@ from types import MappingProxyType
 from typing import Any, Callable, ClassVar, Mapping, NoReturn
 
 from ..utils.exceptions import CalibratedError, ConfigurationError
+from ..utils.redaction import REDACTED, is_sensitive_key, redact
 from .config_helpers import read_pyproject_section
 
 _PROFILE_ID = "default"
@@ -176,46 +177,6 @@ def _freeze_config_value(value: Any) -> Any:
     if isinstance(value, set):
         return tuple(sorted((_freeze_config_value(item) for item in value), key=repr))
     return value
-
-
-_SECRET_KEY_FRAGMENTS = (
-    "secret",
-    "token",
-    "password",
-    "credential",
-    "api_key",
-    "apikey",
-    "private_key",
-    "license_key",
-    "access_key",
-)
-
-
-def _is_secret_like_key(key: str) -> bool:
-    normalized = key.lower().replace("-", "_")
-    return any(fragment in normalized for fragment in _SECRET_KEY_FRAGMENTS)
-
-
-def _redact_mapping(
-    value: Mapping[str, Any],
-    *,
-    sensitive_keys: Iterable[str] = (),
-) -> dict[str, Any]:
-    sensitive = {key.lower() for key in sensitive_keys}
-    redacted: dict[str, Any] = {}
-    for key, item in value.items():
-        key_text = str(key)
-        if key_text.lower() in sensitive or _is_secret_like_key(key_text):
-            redacted[key_text] = "<redacted>"
-        elif isinstance(item, Mapping):
-            redacted[key_text] = _redact_mapping(item)
-        elif isinstance(item, (list, tuple)):
-            redacted[key_text] = [
-                _redact_mapping(entry) if isinstance(entry, Mapping) else entry for entry in item
-            ]
-        else:
-            redacted[key_text] = item
-    return redacted
 
 
 def _schema_sensitive_keys(schema: Mapping[str, Any] | None) -> tuple[str, ...]:
@@ -769,18 +730,31 @@ class ConfigManager:
         sources: dict[str, str] = {}
         plugin_config_schemas = plugin_config_schemas or {}
 
+        def redact_plugin_configs(configs: Mapping[str, Any]) -> Any:
+            # Each plugin's schema-marked keys apply to its raw source snapshot
+            # as well as to its effective config (ADR-034, #207).
+            if not isinstance(configs, Mapping):
+                return redact(configs)
+            return {
+                str(plugin_id): redact(
+                    config,
+                    sensitive_keys=_schema_sensitive_keys(plugin_config_schemas.get(plugin_id)),
+                )
+                for plugin_id, config in configs.items()
+            }
+
         # Preserve source snapshots for diagnostics/debugging.
         for key, value in self._env_snapshot.items():
             if key == _PLUGIN_CONFIG_ENV_KEY:
-                values[f"env.{key}"] = _redact_mapping(self._plugin_config_env_snapshot)
-            elif _is_secret_like_key(key):
-                values[f"env.{key}"] = "<redacted>"
+                values[f"env.{key}"] = redact_plugin_configs(self._plugin_config_env_snapshot)
+            elif is_sensitive_key(key):
+                values[f"env.{key}"] = REDACTED
             else:
                 values[f"env.{key}"] = value
             sources[f"env.{key}"] = "env"
         for section in self._pyproject_snapshot:
             if section == _PLUGIN_CONFIG_SECTION:
-                values[f"pyproject.{section}"] = _redact_mapping(
+                values[f"pyproject.{section}"] = redact_plugin_configs(
                     self._pyproject_snapshot.get(section, {})
                 )
             else:
@@ -795,15 +769,15 @@ class ConfigManager:
         for key in type(self)._spec.known_env_keys:
             resolved_value, resolved_source = self._resolve_effective_key(key)
             if key == _PLUGIN_CONFIG_ENV_KEY:
-                resolved_value = _redact_mapping(self._plugin_config_env_snapshot)
-            elif _is_secret_like_key(key):
-                resolved_value = "<redacted>"
+                resolved_value = redact_plugin_configs(self._plugin_config_env_snapshot)
+            elif is_sensitive_key(key):
+                resolved_value = REDACTED
             values[f"effective.{key}"] = resolved_value
             sources[f"effective.{key}"] = resolved_source
 
         for plugin_id in self.configured_plugin_ids():
             raw_config, raw_sources = self._resolve_raw_plugin_config(plugin_id)
-            values[f"effective.plugin_config.{plugin_id}"] = _redact_mapping(
+            values[f"effective.plugin_config.{plugin_id}"] = redact(
                 raw_config,
                 sensitive_keys=_schema_sensitive_keys(plugin_config_schemas.get(plugin_id)),
             )

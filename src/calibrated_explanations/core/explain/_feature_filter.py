@@ -15,6 +15,7 @@ import numpy as np
 
 from ...explanations.explanations import CalibratedExplanations
 from ...logging import ensure_logging_context_filter
+from ...utils.redaction import redact
 from ..config_manager import ConfigManager
 
 _GOVERNANCE_LOGGER_NAME = "calibrated_explanations.governance.feature_filter"
@@ -127,13 +128,17 @@ def emit_feature_filter_governance_event(
     strict: bool | None = None,
     **extra_fields: Any,
 ) -> None:
-    """Emit a structured governance log entry for the feature filter."""
+    """Emit a structured governance log entry for the feature filter.
+
+    ``reason`` must be a controlled message, never raw exception text; values
+    under secret-like keys in ``extra_fields`` are redacted (ADR-034, #207).
+    """
     payload: dict[str, Any] = {"decision": decision}
     if reason is not None:
         payload["reason"] = reason
     if strict is not None:
         payload["strict_observability"] = strict
-    payload.update(extra_fields)
+    payload.update(redact(extra_fields))
     _governance_logger.log(
         level,
         f"Feature filter governance event ({decision})",

@@ -191,9 +191,14 @@ for key, value in snapshot.values.items():
     print(f"  {key}: {value!r}  [{source}]")
 ```
 
-Secret-like keys (passwords, tokens, API keys, credentials) are automatically
-redacted to `"<redacted>"`. Schema-marked sensitive plugin config values are
-also redacted when a plugin config schema is supplied.
+Secret-like keys (passwords, tokens, API keys, credentials), matched
+case-insensitively at any depth of nested mappings and lists, are redacted to
+`"<redacted>"`. When a plugin config schema is supplied, its keys marked
+`"sensitive": True` are redacted too, in the effective plugin config and in the
+raw `env.CE_PLUGIN_CONFIG_JSON` and `pyproject.plugin_configs` snapshots. The
+configuration itself is not modified, and the export never contains hashes of
+secret values. Redaction is key-based: a secret stored under an ordinary key
+name, or inside a string, is exported unchanged unless the schema marks it.
 
 The CLI equivalents are:
 
