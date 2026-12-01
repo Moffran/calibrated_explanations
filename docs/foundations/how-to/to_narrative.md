@@ -155,6 +155,42 @@ A ranking is a deterministic function of one explanation's estimates and
 intervals. It carries no statistical guarantee, a top-k set is not "correct",
 and a rank is not a measure of global feature importance.
 
+## Canonical rule selection from a stored payload
+
+A stored explanation keeps its rules in their original rule-table order; it is
+not a ranking. To show, export or narrate the same rules, in the same order, as
+`plot()` and `to_narrative()`, ask CE for the selection instead of re-ranking
+the rules yourself:
+
+```python
+import json
+
+from calibrated_explanations.explanations import canonical_rule_indices
+
+payload = json.loads(json.dumps(explanations.to_json()))["explanations"][0]
+
+selected = canonical_rule_indices(payload)                  # as explanations[0].plot()
+top_ten = canonical_rule_indices(payload, filter_top=10)    # as explanations.plot()
+[payload["rules"][i]["rule"] for i in selected]             # strongest first
+```
+
+The function reads only the payload, so it works on stored or round-tripped
+JSON without the model, explainer or calibration data. It takes the same
+`rnk_metric`, `rnk_weight` and `filter_top` arguments as the plots, with the same
+defaults and validation, and for alternatives it drops rules identical to the
+current prediction after the `filter_top` prefix, so the result can be shorter
+than `filter_top`. A multiclass collection stores one payload per instance and
+class; each is selected on its own. The `ensured` ranking of a regression
+alternative needs `metadata.narrative_context`, because only that says whether
+the explanation is thresholded; without it the function raises
+`ValidationError` and `rnk_metric="feature_weight"` still works.
+
+You may group the selected rules, for example into supporting and opposing
+rules, but keep their order within each group. Payloads written before v1.1.0
+can carry `rule_weight` and `rule_prediction` values that belong to another rule
+(#262); the function ranks the stored values, so for such payloads the result
+need not match the original plot.
+
 ## Narrative facts for your own text
 
 `to_narrative()` renders the packaged templates offline. If you write your own

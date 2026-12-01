@@ -1,11 +1,15 @@
-"""The single authoritative ADR-042 rule ranking (internal).
+"""The single authoritative ADR-042 rule ranking.
 
 Every built-in ranking consumer delegates here: ``__repr__``, plot rule
 selection, template narration, :func:`build_narrative_spec` and conjunction
 candidate selection (ADR-042 D9). The functions order *already computed* rule
 values. They never modify them, never drop rules except through an explicit
-``top_k`` prefix, and never change the native rule-table order of serialized
-payloads (D13).
+``top_k`` prefix or the documented base-identical filter (D7), and never change
+the native rule-table order of serialized payloads (D13).
+
+The module is internal except for :func:`canonical_rule_indices`, the ADR-042
+D17 public selection, which is re-exported from
+:mod:`calibrated_explanations.explanations`.
 
 Rankings are deterministic functions of one explanation's point estimates and
 intervals. They carry no statistical guarantee and do not measure global
@@ -17,6 +21,8 @@ from __future__ import annotations
 import math
 from numbers import Integral, Real
 from typing import Any, Mapping, Sequence
+
+import numpy as np
 
 from ..utils.exceptions import ValidationError
 
@@ -275,4 +281,242 @@ def rank_rules(
     return rank_scores(scores, widths=widths, top_k=k)
 
 
-__all__ = ["rank_rules", "rank_scores", "resolve_metric", "validate_top_k"]
+def is_base_identical(predict: Any, low: Any, high: Any, base: Sequence[Any]) -> bool:
+    """Return whether an alternative leaves the base prediction unchanged (ADR-042 D7).
+
+    The alternative plot, the narrative and :func:`canonical_rule_indices` drop
+    such rules after the ``top_k`` prefix. ``np.isclose`` with its default
+    tolerance is the plot's historical comparison; an infinite endpoint equals
+    only the same infinity.
+    """
+    base_predict, base_low, base_high = base
+    return bool(
+        np.isclose(predict, base_predict)
+        and np.isclose(low, base_low)
+        and np.isclose(high, base_high)
+    )
+
+
+def select_rules(
+    rules: Mapping[str, Sequence[Any]],
+    *,
+    kind: str,
+    rnk_metric: str | None = None,
+    rnk_weight: Any = 0.5,
+    base: Sequence[Any] | None = None,
+    probability_task: bool = False,
+    top_k: int | None = None,
+) -> list[int]:
+    """Select rules exactly as a single-explanation plot does (ADR-042 D7, D8, D16).
+
+    The canonical order (:func:`rank_rules`), then the ``top_k`` prefix, then,
+    for alternatives only, the removal of rules identical to ``base`` (the
+    explanation's own ``(predict, low, high)``). Retained rules keep their
+    canonical order, so an alternative selection can be shorter than ``top_k``.
+    """
+    order = rank_rules(
+        rules,
+        kind=kind,
+        rnk_metric=rnk_metric,
+        rnk_weight=rnk_weight,
+        base_predict=None if base is None else base[0],
+        probability_task=probability_task,
+        top_k=top_k,
+    )
+    if kind != "alternative" or base is None:
+        return order
+    return [
+        i
+        for i in order
+        if not is_base_identical(
+            rules["predict"][i], rules["predict_low"][i], rules["predict_high"][i], base
+        )
+    ]
+
+
+def is_probability_ranking(kind: str, metric: str, task: Any, problem_type: Any) -> bool:
+    """Return whether a serialized payload's ``ensured`` score uses a probability.
+
+    Classification and thresholded (``probabilistic_regression``) payloads rank a
+    probability oriented to the predicted class (ADR-042 D1.2). A ``regression``
+    alternative payload without ``metadata.narrative_context`` cannot say whether
+    it is thresholded, so its ``ensured`` ranking raises
+    :class:`ValidationError` (D17.8); ``feature_weight`` does not need to know.
+    """
+    probability_task = task == "classification" or problem_type == "probabilistic_regression"
+    if (
+        kind == "alternative"
+        and metric == "ensured"
+        and not probability_task
+        and problem_type != "regression"
+    ):
+        raise ValidationError(
+            "The ensured ranking of a regression alternative needs "
+            "metadata.narrative_context to know whether it is thresholded",
+            details={"param": "rnk_metric", "value": metric},
+        )
+    return probability_task
+
+
+def _payload_number(value: Any, source: str) -> float:
+    """Read one serialized number; ``"-inf"``/``"inf"`` are open endpoints (ADR-005)."""
+    if isinstance(value, str) and value in ("-inf", "inf", "+inf"):
+        return float(value)
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise ValidationError(
+            "Ranking requires numeric rule values",
+            details={"source": source, "value": repr(value)},
+        )
+    return float(value)
+
+
+def _payload_interval(container: Mapping[str, Any], key: str, source: str) -> list[float]:
+    interval = container.get(key)
+    if not isinstance(interval, Mapping):
+        raise ValidationError(
+            "Ranking requires an interval object with predict, low and high",
+            details={"source": f"{source}/{key}"},
+        )
+    return [
+        _payload_number(interval.get(part), f"{source}/{key}/{part}")
+        for part in ("predict", "low", "high")
+    ]
+
+
+def canonical_rule_indices(
+    payload: Mapping[str, Any],
+    *,
+    rnk_metric: str | None = None,
+    rnk_weight: float = 0.5,
+    filter_top: int | None = None,
+) -> list[int]:
+    """Return CE's canonical rule selection for one stored explanation (ADR-042 D17).
+
+    The result holds the indices into ``payload["rules"]`` that the
+    single-explanation ``plot()`` and ``to_narrative()`` of the same explanation
+    type select under the same arguments, strongest first: the canonical
+    ranking, then the ``filter_top`` prefix, then, for alternatives only, the
+    removal of rules whose prediction and interval equal the explanation's own.
+    No model, explainer or calibration data is needed, and the payload is not
+    modified; its ``rules`` stay in native order.
+
+    Parameters
+    ----------
+    payload : Mapping
+        One ADR-005 explanation payload: an entry of
+        ``explanations.to_json()["explanations"]``, also after a JSON round trip.
+    rnk_metric : str or None, default=None
+        Factual and FAST payloads accept only ``None`` or ``"feature_weight"``
+        (``|weight|``; the narrower weight interval wins ties). Alternatives
+        accept ``"ensured"`` (the default), ``"uncertainty"`` (``ensured`` with
+        weight ``0.0``, most certain first) and ``"feature_weight"``
+        (``|weight|``).
+    rnk_weight : float, default=0.5
+        The ``ensured`` weight in ``[-1, 1]``, for alternatives only. A negative
+        value puts counter-alternatives first.
+    filter_top : int or None, default=None
+        Number of strongest rules kept before the alternative filter. ``None``
+        keeps all, as ``CalibratedExplanation.plot`` does; pass ``10`` to
+        reproduce ``CalibratedExplanations.plot`` and the collection-level
+        ``to_narrative()``.
+
+    Returns
+    -------
+    list of int
+        Selected indices into ``payload["rules"]``, strongest first. An
+        alternative result can be shorter than ``filter_top``.
+
+    Raises
+    ------
+    ValidationError
+        If the payload is not a mapping, ``explanation_type`` is unknown, a
+        ranking argument or ``filter_top`` is invalid, a rule value it reads is
+        missing or non-numeric, or the ``ensured`` ranking of a ``regression``
+        alternative is requested without ``metadata.narrative_context``.
+
+    Notes
+    -----
+    Only ``explanation_type``, ``task``, ``prediction``, each rule's
+    ``rule_weight`` (and, for alternatives, ``rule_prediction``) and
+    ``metadata.narrative_context.problem_type`` are read. Ties are broken by the
+    rule's position in ``rules``; ``NaN`` ranks last, and an infinite (open
+    one-sided) endpoint makes an interval infinitely wide. Identical payloads
+    give identical results.
+
+    The ranking is a deterministic function of one explanation's point
+    estimates and intervals. It carries no statistical guarantee, does not
+    establish that a top-``k`` set is correct, and does not measure global
+    feature importance.
+
+    Payloads written before calibrated-explanations 1.1.0 (#262) can carry rule
+    values that belong to another rule. The function ranks the stored values,
+    so for such payloads the result need not match the original plot.
+
+    Examples
+    --------
+    >>> payload = explanations.to_json()["explanations"][0]  # doctest: +SKIP
+    >>> selected = canonical_rule_indices(payload)  # doctest: +SKIP
+    >>> [payload["rules"][i]["rule"] for i in selected]  # doctest: +SKIP
+    """
+    if not isinstance(payload, Mapping):
+        raise ValidationError(
+            "canonical_rule_indices requires one serialized explanation payload",
+            details={"param": "payload", "type": type(payload).__name__},
+        )
+    kind = payload.get("explanation_type")
+    if kind not in _KINDS:
+        raise ValidationError(
+            "canonical_rule_indices requires a factual, fast or alternative payload",
+            details={"field": "explanation_type", "value": kind},
+        )
+    metric, _ = resolve_metric(kind, rnk_metric, rnk_weight)
+    top_k = validate_top_k(filter_top)
+    metadata = payload.get("metadata")
+    context = metadata.get("narrative_context") if isinstance(metadata, Mapping) else None
+    problem_type = context.get("problem_type") if isinstance(context, Mapping) else None
+    probability_task = is_probability_ranking(kind, metric, payload.get("task"), problem_type)
+
+    raw_rules = payload.get("rules") or []
+    if isinstance(raw_rules, (str, bytes, Mapping)) or not isinstance(raw_rules, Sequence):
+        raise ValidationError(
+            "canonical_rule_indices requires 'rules' to be an array of rule objects",
+            details={"field": "rules", "type": type(raw_rules).__name__},
+        )
+    if not raw_rules:
+        return []
+    fields = ("weight", "weight_low", "weight_high", "predict", "predict_low", "predict_high")
+    table: dict[str, list[float]] = {key: [] for key in fields}
+    for i, rule in enumerate(raw_rules):
+        if not isinstance(rule, Mapping):
+            raise ValidationError(
+                "canonical_rule_indices requires every rule to be an object",
+                details={"source": f"/rules/{i}"},
+            )
+        values = _payload_interval(rule, "rule_weight", f"/rules/{i}")
+        if kind == "alternative":
+            values += _payload_interval(rule, "rule_prediction", f"/rules/{i}")
+        for key, value in zip(fields[: len(values)], values, strict=True):
+            table[key].append(value)
+
+    base = _payload_interval(payload, "prediction", "") if kind == "alternative" else None
+    return select_rules(
+        table,
+        kind=kind,
+        rnk_metric=rnk_metric,
+        rnk_weight=rnk_weight,
+        base=base,
+        probability_task=probability_task,
+        top_k=top_k,
+    )
+
+
+__all__ = [
+    "canonical_rule_indices",
+    "is_base_identical",
+    "is_probability_ranking",
+    "rank_rules",
+    "rank_scores",
+    "resolve_metric",
+    "select_rules",
+    "validate_top_k",
+]

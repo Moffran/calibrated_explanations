@@ -59,7 +59,13 @@ from ..utils.exceptions import CalibratedError, ValidationError
 from ..utils.helper import assign_threshold as normalize_threshold
 from ..utils.int_utils import collect_ints
 from ._conjunctions import ConjunctionState
-from ._ranking import rank_rules, rank_scores, resolve_metric, validate_top_k
+from ._ranking import (
+    is_base_identical,
+    rank_rules,
+    rank_scores,
+    resolve_metric,
+    validate_top_k,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -4202,13 +4208,15 @@ class AlternativeExplanation(CalibratedExplanation):
 
         # Filter out rules that don't change the prediction or uncertainty (exactly identical to base).
         # Keep ordering from the ranking.
+        base = (predict["predict"], predict["low"], predict["high"])
         features_to_plot = [
             i
             for i in features_to_plot
-            if not (
-                np.isclose(feature_predict["predict"][i], predict["predict"])
-                and np.isclose(feature_predict["low"][i], predict["low"])
-                and np.isclose(feature_predict["high"][i], predict["high"])
+            if not is_base_identical(
+                feature_predict["predict"][i],
+                feature_predict["low"][i],
+                feature_predict["high"][i],
+                base,
             )
         ]
         # Adjust the number to show after filtering

@@ -5,7 +5,7 @@ status: "accepted"
 description: "Governing deterministic canonical rule and feature ranking across plots, narratives, representations and conjunction selection."
 superseded_by: []
 ---
-> **Status note (2026-11-02):** Last edited 2026-11-25 (D17 public canonical rule selection added; D9, D13, D15 amended; #227, #204) · Archive after: Retain indefinitely as architectural record · Implementation window: decision recorded in v1.0.2 (#224); implementation and ordering changes in v1.1.0 (#204).
+> **Status note (2026-11-02):** Last edited 2026-12-01 (D17.7 multi-label resolution and D17 claim decision recorded, #204; 2026-11-25: D17 added, D9, D13, D15 amended, #227) · Archive after: Retain indefinitely as architectural record · Implementation window: decision recorded in v1.0.2 (#224); implementation and ordering changes in v1.1.0 (#204).
 
 # ADR-042: Canonical Rule and Feature Ranking Semantics
 
@@ -389,6 +389,19 @@ explainer, the model or calibration data.
    ranks each class over all rules and skips the base-identical filter), #204
    MUST either align it with this decision or record it here as a declared
    exception.
+
+   *Resolved 2026-12-01 (#204):* the multiclass multi-label **alternative** plot
+   is aligned. Each class shows exactly the selection of that class's payload
+   with the plot's `filter_top` (default 10), the same selection that the
+   multiclass `to_narrative()` describes; no exception remains. Declared
+   exception: the multiclass multi-label **factual** plot is a cross-class view
+   keyed by rule text. It shows every rule of every class, merges equal rule
+   texts across classes and orders the classes within each rule; it does not
+   show the rules of one payload, so no single per-(instance, class) selection
+   defines it. Making it a per-class selection would replace the view rather
+   than align it, which is outside #204. Its ranking knobs keep the D11.2
+   deprecation. Every per-(instance, class) factual plot and narrative follows
+   this decision.
 8. **Errors.** Invalid knobs or `filter_top`, an unknown `explanation_type`,
    and missing or non-numeric rule values raise `ValidationError` (ADR-002).
    The `ensured` ranking (including `"uncertainty"`) of a `regression`
@@ -428,7 +441,11 @@ claim is added in v1.1.0, once there is canonical behaviour to verify.
 - `CE-CAP-NARR-001` — narratives; same rules and order as plots, grouping as presentation (D3, D9, D15, D16).
 
 #204 decides whether a dedicated claim for the D17 public selection is added
-under ADR-040; D17.11 lists the behaviour it would verify.
+under ADR-040; D17.11 lists the behaviour it would verify. *Decided
+2026-12-01 (#204):* no dedicated claim. D14 forbids claiming more than a
+deterministic selection, and the existing claims above already govern the
+plot and narrative order that D17 reproduces; D17.11 parity is verified by the
+v1.1.0 T9 task tests instead of a parallel claim chain.
 
 ## Alternatives Considered
 
