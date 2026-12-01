@@ -8,7 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from scripts.quality.instruction_tooling import ValidationError, validate_relative_path
+from scripts.quality.instruction_tooling import (
+    ValidationError,
+    is_link_like,
+    validate_relative_path,
+)
 from scripts.quality.sync_skill_packages import main
 
 CONFIG = """\
@@ -295,6 +299,16 @@ def test_should_reject_unsafe_or_overlapping_configuration(tmp_path, capsys, sou
 def test_should_reject_non_portable_relative_paths(value):
     with pytest.raises(ValidationError):
         validate_relative_path(value, context="test")
+
+
+def test_should_not_treat_missing_or_below_file_paths_as_links(tmp_path):
+    # Arrange: lstat of "<file>/SKILL.md" raises NotADirectoryError on POSIX.
+    regular = tmp_path / "README.md"
+    regular.write_text("local\n", encoding="utf-8")
+
+    # Act / Assert
+    assert is_link_like(regular / "SKILL.md") is False
+    assert is_link_like(tmp_path / "missing" / "SKILL.md") is False
 
 
 @pytest.mark.parametrize(
