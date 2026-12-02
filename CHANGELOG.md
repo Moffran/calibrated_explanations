@@ -227,6 +227,26 @@
 
 ### Documentation / Governance
 
+- **Resumable, fail-fast release preflight (maintainer tooling only; no
+  library change).** `make release-preflight` now runs an ordered catalog of
+  atomic checks: static gates first, then packaging and linkcheck, one full
+  pytest run with coverage (previously up to six pytest runs), one execution
+  per release notebook (previously up to four, including Sphinx re-execution),
+  and a single strict docs build from the saved notebook outputs. Each check's
+  result is stored with a fingerprint of its inputs, environment, dependencies
+  and output artifacts; re-running the command reuses every still-valid result,
+  so a late failure no longer restarts the whole gate (`DRY_RUN=1` previews,
+  `FORCE=1` re-runs everything). `make release-finalize` re-validates every
+  stored result and always compares file content, not only git status. The
+  wheel smoke and editable-install smoke assert the exact release version, the
+  wheel smoke imports outside the source tree, and notebooks execute on a
+  kernel bound to the preflight interpreter. Over-testing and redundant-test
+  analysis and the historical pre-v1.0 deprecation-closure lane are no longer
+  release gates (they stay in `make local-checks-full`, the scheduled workflow
+  and `make deprecation-closure`). Verification profiles are now selections of
+  atomic checks instead of inheriting each other, which also removes a
+  duplicate test run from `make local-checks-pr` and a second coverage run
+  from `make local-checks-full`.
 - **Probabilistic regression: one calibrated event per threshold (#252,
   ADR-021 §3).** Documentation only; no algorithm, output or API change. Each
   threshold (scalar, tuple or per-instance) is calibrated by its own

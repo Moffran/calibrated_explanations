@@ -7,6 +7,7 @@ package root plus selected key modules.
 
 from __future__ import annotations
 
+import argparse
 import importlib
 import inspect
 import pkgutil
@@ -22,7 +23,6 @@ if str(SRC) not in sys.path:
 
 PACKAGE = "calibrated_explanations"
 OUT_DIR = ROOT / "tests/benchmarks"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def list_module_public(mod):
@@ -44,7 +44,17 @@ def list_module_public(mod):
     return sorted(exported)
 
 
-def main():
+def main(argv: list[str] | None = None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=OUT_DIR,
+        help="Directory for the timestamped snapshot (release checks use reports/api).",
+    )
+    args = parser.parse_args(argv)
+    out_dir = args.output_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
     lines = []
 
@@ -59,7 +69,7 @@ def main():
     # Submodules like .core, .api, .calibration are internal implementation details
     # unless explicitly re-exported by the root __init__.py.
 
-    out_file = OUT_DIR / f"api_public_{ts}.txt"
+    out_file = out_dir / f"api_public_{ts}.txt"
     out_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote API snapshot to {out_file}")
 

@@ -31,6 +31,23 @@ import pytest
 import scripts.local_checks as local_checks
 
 
+FAKE_CHECK_NAMES = ("Static check", "Release packaging build", "Full test suite", "Notebook")
+
+
+def fake_release_checks(release_version: str, **_kwargs) -> list:
+    """Return a small fake release catalog so tests never run real gates."""
+    scope = local_checks.InputScope(include=("tracked/",), environment="none")
+    return [
+        local_checks.ReleaseCheck(
+            id=local_checks.__dict__["_check_id"](name),
+            phase=f"{index}-phase",
+            step=local_checks.Step(name, ["python", "-c", f"print({release_version!r})"]),
+            scope=scope,
+        )
+        for index, name in enumerate(FAKE_CHECK_NAMES)
+    ]
+
+
 def write_release_plan(
     path: Path,
     *,
@@ -165,15 +182,9 @@ def test_should_pass_release_readiness_when_release_decision_text_says_not_ready
     monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "")
     monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-    monkeypatch.setattr(
-        local_checks,
-        "_release_notebook_steps",
-        lambda: [local_checks.Step("Release notebooks", ["python", "-m", "fake"])],
-    )
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
     monkeypatch.setattr(local_checks, "_run_step", lambda step: 0)
     monkeypatch.setattr(local_checks, "_prepare_release_files", lambda *args, **kwargs: [])
-    monkeypatch.setattr(local_checks, "_run_release_twine_check", lambda: 0)
-    monkeypatch.setattr(local_checks, "_run_release_wheel_smoke", lambda: 0)
     monkeypatch.setattr(local_checks, "_utc_now_iso", lambda: "2026-07-10T00:00:00+00:00")
     monkeypatch.setattr(local_checks.time, "monotonic", lambda: next(monotonic_values) / 10)
 
@@ -196,15 +207,9 @@ def test_should_pass_release_readiness_without_a_release_decision_section(
     monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "")
     monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-    monkeypatch.setattr(
-        local_checks,
-        "_release_notebook_steps",
-        lambda: [local_checks.Step("Release notebooks", ["python", "-m", "fake"])],
-    )
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
     monkeypatch.setattr(local_checks, "_run_step", lambda step: 0)
     monkeypatch.setattr(local_checks, "_prepare_release_files", lambda *args, **kwargs: [])
-    monkeypatch.setattr(local_checks, "_run_release_twine_check", lambda: 0)
-    monkeypatch.setattr(local_checks, "_run_release_wheel_smoke", lambda: 0)
     monkeypatch.setattr(local_checks, "_utc_now_iso", lambda: "2026-07-10T00:00:00+00:00")
     monkeypatch.setattr(local_checks.time, "monotonic", lambda: next(monotonic_values) / 10)
 
@@ -234,15 +239,9 @@ def test_should_write_release_preflight_report_when_release_gate_passes(
     monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "M CHANGELOG.md")
     monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-    monkeypatch.setattr(
-        local_checks,
-        "_release_notebook_steps",
-        lambda: [local_checks.Step("Release notebooks", ["python", "-m", "fake"])],
-    )
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
     monkeypatch.setattr(local_checks, "_run_step", fake_run_step)
     monkeypatch.setattr(local_checks, "_prepare_release_files", lambda *args, **kwargs: [])
-    monkeypatch.setattr(local_checks, "_run_release_twine_check", lambda: 0)
-    monkeypatch.setattr(local_checks, "_run_release_wheel_smoke", lambda: 0)
     monkeypatch.setattr(local_checks, "_utc_now_iso", lambda: "2026-07-10T00:00:00+00:00")
     monkeypatch.setattr(local_checks.time, "monotonic", lambda: next(monotonic_values) / 10)
 
@@ -268,21 +267,14 @@ def test_should_write_release_preflight_report_when_release_gate_passes(
     assert [step["name"] for step in payload["steps"]] == [
         "Release readiness guard",
         "Release file preparation",
-        "Full pytest suite",
-        "Editable install (release tree)",
-        "Editable install version smoke",
-        "Release notebooks",
-        "Release profile",
-        "Release artifact validation",
-        "Release wheel smoke",
+        *FAKE_CHECK_NAMES,
     ]
-    assert commands_seen == [
-        "Full pytest suite",
-        "Editable install (release tree)",
-        "Editable install version smoke",
-        "Release notebooks",
-        "Release profile",
+    assert commands_seen == list(FAKE_CHECK_NAMES)
+    assert payload["schema_version"] == 2
+    assert payload["required_checks"] == [
+        local_checks.__dict__["_check_id"](name) for name in FAKE_CHECK_NAMES
     ]
+    assert all(record["status"] == "passed" for record in payload["checks"].values())
 
 
 def test_should_not_publish_green_preflight_report_before_all_steps_complete(
@@ -301,7 +293,7 @@ def test_should_not_publish_green_preflight_report_before_all_steps_complete(
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "M release files")
     monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "7.8.9")
     monkeypatch.setattr(local_checks, "_prepare_release_files", lambda *args, **kwargs: [])
-    monkeypatch.setattr(local_checks, "_release_notebook_steps", lambda: [])
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
     monkeypatch.setattr(local_checks, "_run_step", interrupt)
 
     with pytest.raises(KeyboardInterrupt):
@@ -378,14 +370,8 @@ def test_should_prepare_every_release_file_for_any_version(
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "M release files")
-    monkeypatch.setattr(
-        local_checks,
-        "_release_notebook_steps",
-        lambda: [local_checks.Step("Release notebooks", ["python", "-m", "fake"])],
-    )
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
     monkeypatch.setattr(local_checks, "_run_step", lambda step: 0)
-    monkeypatch.setattr(local_checks, "_run_release_twine_check", lambda: 0)
-    monkeypatch.setattr(local_checks, "_run_release_wheel_smoke", lambda: 0)
 
     rc = local_checks.run_release_preflight(
         release_date="2031-08-09",
@@ -464,14 +450,8 @@ def test_should_prepare_release_files_without_a_master_release_plan(
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "M release files")
-    monkeypatch.setattr(
-        local_checks,
-        "_release_notebook_steps",
-        lambda: [local_checks.Step("Release notebooks", ["python", "-m", "fake"])],
-    )
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
     monkeypatch.setattr(local_checks, "_run_step", lambda step: 0)
-    monkeypatch.setattr(local_checks, "_run_release_twine_check", lambda: 0)
-    monkeypatch.setattr(local_checks, "_run_release_wheel_smoke", lambda: 0)
 
     rc = local_checks.run_release_preflight(release_date="2031-08-09")
 
@@ -538,15 +518,9 @@ def test_should_remove_stale_async_release_logs_before_preflight(
     monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "")
     monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-    monkeypatch.setattr(
-        local_checks,
-        "_release_notebook_steps",
-        lambda: [local_checks.Step("Release notebooks", ["python", "-m", "fake"])],
-    )
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
     monkeypatch.setattr(local_checks, "_run_step", fake_run_step)
     monkeypatch.setattr(local_checks, "_prepare_release_files", lambda *args, **kwargs: [])
-    monkeypatch.setattr(local_checks, "_run_release_twine_check", lambda: 0)
-    monkeypatch.setattr(local_checks, "_run_release_wheel_smoke", lambda: 0)
     monkeypatch.setattr(local_checks, "_utc_now_iso", lambda: "2026-07-10T00:00:00+00:00")
     monkeypatch.setattr(local_checks.time, "monotonic", lambda: next(monotonic_values) / 10)
 
@@ -611,13 +585,17 @@ def test_should_install_latest_local_wheel_for_release_smoke(monkeypatch, tmp_pa
     )
 
     wheel_smoke_name = "_" + "run_release_wheel_smoke"
-    rc = local_checks.__dict__[wheel_smoke_name]()
+    rc = local_checks.__dict__[wheel_smoke_name](expected_version="0.11.6.dev0")
 
     assert rc == 0
     install_step = steps_seen[1]
     assert install_step.name == "Wheel smoke: install release artifact"
     assert install_step.command[-1] == str(newer_wheel.resolve())
     assert install_step.command[-1].endswith("0.11.6.dev0-py3-none-any.whl")
+    import_step = steps_seen[2]
+    assert "expected = '0.11.6.dev0'" in import_step.command[-1]
+    assert import_step.cwd is not None
+    assert Path(import_step.cwd).resolve() != tmp_path.resolve()
 
 
 def test_should_fail_release_finalize_when_preflight_report_is_missing(
@@ -675,154 +653,103 @@ def test_should_explain_incomplete_preflight_snapshot_when_finalize_runs(
     assert "does not mean the complete preflight passed" in output
 
 
-def test_should_fail_release_finalize_when_worktree_changed_since_preflight(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
-    """Release finalize must invalidate stale preflight snapshots."""
-    # Arrange
+def run_green_preflight(monkeypatch, tmp_path: Path) -> Path:
+    """Run a fully mocked, passing release-preflight in ``tmp_path`` and return the plan."""
     plan_path = tmp_path / "release_readiness_fixture.md"
     write_release_plan(plan_path)
-    report_path = tmp_path / local_checks.RELEASE_PREFLIGHT_REPORT
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(
-            {
-                "exit_status": 0,
-                "preflight_passed": True,
-                "release_version": "0.11.6",
-                "branch": "main",
-                "git_status_porcelain": "M CHANGELOG.md",
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
-    monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "")
-    monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-
-    # Act
-    rc = local_checks.run_release_finalize(plan_path=plan_path)
-
-    # Assert
-    assert rc == 1
-
-
-def test_should_pass_release_finalize_when_snapshot_and_plan_still_match(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
-    """Release finalize should unlock the manual phase only for a matching green snapshot."""
-    # Arrange
-    plan_path = tmp_path / "release_readiness_fixture.md"
-    write_release_plan(plan_path)
-    report_path = tmp_path / local_checks.RELEASE_PREFLIGHT_REPORT
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(
-            {
-                "exit_status": 0,
-                "preflight_passed": True,
-                "release_version": "0.11.6",
-                "branch": "main",
-                "git_status_porcelain": "M CHANGELOG.md",
-            }
-        ),
-        encoding="utf-8",
-    )
+    tracked = tmp_path / "tracked"
+    tracked.mkdir()
+    (tracked / "input.txt").write_text("verified content", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "M CHANGELOG.md")
     monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
+    monkeypatch.setattr(local_checks, "_prepare_release_files", lambda *args, **kwargs: [])
+    monkeypatch.setattr(local_checks, "_release_checks", fake_release_checks)
+    monkeypatch.setattr(local_checks, "_run_step", lambda step: 0)
+    assert local_checks.run_release_preflight(plan_path=plan_path) == 0
+    return plan_path
 
-    # Act
+
+def rewrite_report(**changes: object) -> None:
+    """Overwrite fields of the stored release-preflight report."""
+    payload = json.loads(local_checks.RELEASE_PREFLIGHT_REPORT.read_text(encoding="utf-8"))
+    payload.update(changes)
+    local_checks.RELEASE_PREFLIGHT_REPORT.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_should_pass_release_finalize_when_verified_inputs_are_unchanged(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    """Finalize unlocks the manual phase when every stored check result still validates."""
+    plan_path = run_green_preflight(monkeypatch, tmp_path)
+
     rc = local_checks.run_release_finalize(plan_path=plan_path)
 
-    # Assert
     assert rc == 0
+
+
+def test_should_fail_release_finalize_when_check_input_changes_with_identical_git_status(
+    monkeypatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A content change must invalidate the handoff even when git status text is unchanged."""
+    plan_path = run_green_preflight(monkeypatch, tmp_path)
+    (tmp_path / "tracked/input.txt").write_text("edited after preflight", encoding="utf-8")
+
+    rc = local_checks.run_release_finalize(plan_path=plan_path)
+
+    assert rc == 1
+    output = capsys.readouterr().out
+    assert "no longer valid" in output
+    assert "Static check" in output
+
+
+def test_should_fail_release_finalize_when_report_lacks_check_records(
+    monkeypatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A green report without per-check records cannot unlock publication."""
+    plan_path = run_green_preflight(monkeypatch, tmp_path)
+    rewrite_report(schema_version=1, checks=None)
+
+    rc = local_checks.run_release_finalize(plan_path=plan_path)
+
+    assert rc == 1
+    assert "per-check verification records" in capsys.readouterr().out
 
 
 def test_should_pass_release_finalize_when_committed_content_matches_snapshot(
     monkeypatch,
     tmp_path: Path,
 ) -> None:
-    """A dirty-to-committed status transition should not invalidate an unchanged snapshot.
-
-    Regression test: release-preflight's own output (e.g. regenerated
-    fixtures/reports) can legitimately be committed between
-    ``release-preflight`` finishing and ``release-finalize`` running. The old
-    exact ``git status --short`` string comparison rejected this even though
-    no file content actually changed.
-    """
-    # Arrange
-    plan_path = tmp_path / "release_readiness_fixture.md"
-    write_release_plan(plan_path)
-    report_path = tmp_path / local_checks.RELEASE_PREFLIGHT_REPORT
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(
-            {
-                "exit_status": 0,
-                "preflight_passed": True,
-                "release_version": "0.11.6",
-                "branch": "main",
-                "git_status_porcelain": "M CHANGELOG.md",
-                "worktree_changed_files": {"CHANGELOG.md": "same-hash"},
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
-    monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-    # Worktree is now clean because CHANGELOG.md was committed, unlike the
-    # recorded dirty snapshot.
+    """Committing exactly what preflight produced must not invalidate the snapshot."""
+    plan_path = run_green_preflight(monkeypatch, tmp_path)
+    rewrite_report(worktree_changed_files={"CHANGELOG.md": "same-hash"})
     monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "")
     monkeypatch.setattr(local_checks, "_changed_paths_since", lambda head_sha: set())
     monkeypatch.setattr(local_checks, "_file_content_hash", lambda path: "same-hash")
 
-    # Act
     rc = local_checks.run_release_finalize(plan_path=plan_path)
 
-    # Assert
     assert rc == 0
 
 
-def test_should_fail_release_finalize_when_content_diverges_after_commit(
+def test_should_fail_release_finalize_when_recorded_file_content_diverges(
     monkeypatch,
     tmp_path: Path,
 ) -> None:
-    """A committed file whose content actually changed must still fail finalize."""
-    # Arrange
-    plan_path = tmp_path / "release_readiness_fixture.md"
-    write_release_plan(plan_path)
-    report_path = tmp_path / local_checks.RELEASE_PREFLIGHT_REPORT
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(
-            {
-                "exit_status": 0,
-                "preflight_passed": True,
-                "release_version": "0.11.6",
-                "branch": "main",
-                "git_status_porcelain": "M CHANGELOG.md",
-                "worktree_changed_files": {"CHANGELOG.md": "recorded-hash"},
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
-    monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-    monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "")
+    """A recorded file whose bytes changed must fail finalize, whatever its git status."""
+    plan_path = run_green_preflight(monkeypatch, tmp_path)
+    rewrite_report(worktree_changed_files={"CHANGELOG.md": "recorded-hash"})
     monkeypatch.setattr(local_checks, "_changed_paths_since", lambda head_sha: set())
     monkeypatch.setattr(local_checks, "_file_content_hash", lambda path: "different-hash")
 
-    # Act
     rc = local_checks.run_release_finalize(plan_path=plan_path)
 
-    # Assert
     assert rc == 1
 
 
@@ -831,35 +758,13 @@ def test_should_fail_release_finalize_when_unexpected_file_changed_after_commit(
     tmp_path: Path,
 ) -> None:
     """A file changing outside the recorded snapshot must still fail finalize."""
-    # Arrange
-    plan_path = tmp_path / "release_readiness_fixture.md"
-    write_release_plan(plan_path)
-    report_path = tmp_path / local_checks.RELEASE_PREFLIGHT_REPORT
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(
-            {
-                "exit_status": 0,
-                "preflight_passed": True,
-                "release_version": "0.11.6",
-                "branch": "main",
-                "git_status_porcelain": "M CHANGELOG.md",
-                "worktree_changed_files": {"CHANGELOG.md": "same-hash"},
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(local_checks, "_current_git_branch", lambda: "main")
-    monkeypatch.setattr(local_checks, "_pyproject_release_version", lambda: "0.11.6")
-    monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "M README.md")
+    plan_path = run_green_preflight(monkeypatch, tmp_path)
+    rewrite_report(worktree_changed_files={"CHANGELOG.md": "same-hash"})
     monkeypatch.setattr(local_checks, "_changed_paths_since", lambda head_sha: {"README.md"})
     monkeypatch.setattr(local_checks, "_file_content_hash", lambda path: "same-hash")
 
-    # Act
     rc = local_checks.run_release_finalize(plan_path=plan_path)
 
-    # Assert
     assert rc == 1
 
 

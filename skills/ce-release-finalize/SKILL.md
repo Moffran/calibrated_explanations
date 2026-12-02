@@ -38,7 +38,11 @@ make release-finalize
 `release-preflight` owns release-plan readiness, CHANGELOG conversion, all
 deterministic release-file updates, tests, notebook execution/save, version
 alignment, clean build, Twine/artifact validation, and clean-wheel smoke.
-`release-finalize` verifies that the green snapshot and worktree are unchanged.
+It is resumable: after a failure, fix the cause and re-run the same command;
+still-valid check results are reused and only affected checks re-run
+(`DRY_RUN=1` previews, `FORCE=1` re-runs everything).
+`release-finalize` re-validates every stored check result and the worktree
+content snapshot.
 
 For an intentional override:
 

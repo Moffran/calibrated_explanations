@@ -153,7 +153,7 @@ release-prepare-files:
 # VERSION=X.Y.Z and RELEASE_DATE=YYYY-MM-DD are optional inference overrides.
 .PHONY: release-preflight
 release-preflight:
-	python scripts/local_checks.py --release-preflight $(if $(VERSION),--release-version $(VERSION),) $(if $(RELEASE_DATE),--release-date $(RELEASE_DATE),)
+	python scripts/local_checks.py --release-preflight $(if $(VERSION),--release-version $(VERSION),) $(if $(RELEASE_DATE),--release-date $(RELEASE_DATE),) $(if $(FORCE),--force,) $(if $(DRY_RUN),--dry-run,)
 
 # Guard the manual publish phase against stale or incomplete preflight state.
 .PHONY: release-finalize

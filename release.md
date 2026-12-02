@@ -83,17 +83,53 @@ green preflight report, or unlock publication. The complete preflight below is
 still mandatory after all prerequisite task checklists are closed.
 
 1. Verify `main`, the version lineage, and release-plan closure readiness.
-2. Run the full pytest suite and strict release profile (the local replacement
-   for the historical manual CI confidence check).
-3. Convert `[Unreleased]` into the dated versioned changelog section.
-4. Update and align every deterministic release file listed above.
-5. Install the release tree and execute/save all governed release notebooks.
-6. Check runtime, package, docs, citation, and repository version alignment.
-7. Clean stale distribution artifacts.
-8. Build the wheel and source distribution.
-9. Validate artifacts with Twine and the packaging inspector.
-10. Install the freshly built wheel into a clean environment and verify the
-    imported version.
+2. Convert `[Unreleased]` into the dated versioned changelog section.
+3. Update and align every deterministic release file listed above.
+4. Install the release tree and assert the exact installed and imported version;
+   check runtime, package, docs, citation, and repository version alignment.
+5. Run every static gate (lint, types, ADR/governance guards, notebook audit,
+   warning policy, unique pre-commit hooks, dependency audit) before any
+   expensive check.
+6. Clean stale distribution artifacts, build the wheel and source
+   distribution, and validate them with the packaging inspector and Twine.
+7. Install the freshly built wheel into a clean environment, outside the
+   source tree, and assert the exact release version. Run the docs linkcheck.
+8. Run the full pytest suite once, with coverage, and the per-module coverage
+   gates on the same coverage data.
+9. Execute and save each governed release notebook once, with a kernel bound
+   to the release Python; refresh capability evidence; run the performance
+   gates.
+10. Build the docs strictly (`-W`) from the saved notebook outputs, without
+    re-executing notebooks, and run the generated-report local-path guard.
+
+### Resumable preflight
+
+Every step above is an atomic check with a stable id. The preflight report
+(`reports/local_checks/release_preflight_report.json`) stores, per check, its
+exit code, elapsed time and a fingerprint of its inputs: the files in its
+(deliberately coarse) input scope, the Python environment, the release
+version, and the results of the checks it depends on, plus hashes of any
+artifact it produces (for example `dist/*.whl` or an executed notebook).
+
+Re-running `make release-preflight` reuses every passed result whose
+fingerprint and artifacts are unchanged and re-runs only the rest, so a late
+failure (a broken link, one notebook) does not repeat the full test suite or
+every notebook. Notebooks are fingerprinted by cell source for checks that
+only depend on code, so executing them does not invalidate those checks.
+After each pass the command re-validates every result against the final
+workspace and re-runs anything a later check invalidated. Network results
+(dependency audit, linkcheck) expire after 24 hours.
+
+```bash
+make release-preflight DRY_RUN=1   # show which checks would run or be reused
+make release-preflight FORCE=1     # discard stored results and run everything
+```
+
+Over-testing and redundant-test analysis are not release gates; they run in
+the scheduled heavy-assurance workflow (ADR-035) and in `make
+local-checks-full`. The historical pre-v1.0 deprecation-closure lane remains
+available as `make deprecation-closure`; the ADR-011 ledger gate runs in every
+preflight.
 
 Run steps 1-10:
 
@@ -114,7 +150,10 @@ make release-finalize
 ```
 
 Do not continue unless both commands exit 0. `release-finalize` confirms that
-the green preflight report, active plan, branch, and worktree still match.
+the green preflight report, active plan, and branch still match, re-validates
+every stored check fingerprint against the current files, environment and
+artifacts, and requires every file recorded as changed at the end of preflight
+to be byte-identical — independent of its git status.
 
 11. Commit, tag, and push the release manually.
 
@@ -225,19 +264,11 @@ the upstream feedstock.
 
 ## Known environment caveats
 
-- **Windows/Jupyter kernel drift (step 5, notebook execution).** On some
-  maintainer machines, `jupyter nbconvert --execute` resolves notebook
-  kernels via a globally-registered `python3`/`ce_test_kernel` kernelspec
-  (`%APPDATA%\jupyter\kernels\`), which points at the system Python install,
-  **not** `venv-release`. `make release-preflight`'s "Editable install
-  (release tree)" step only refreshes `venv-release`'s own metadata, so a
-  separately-registered global kernel's editable install of
-  `calibrated_explanations` can drift stale and silently affect notebook
-  execution output. Before trusting notebook execution output, confirm the
-  global kernel environment reports the correct version:
-  `python -c "import calibrated_explanations as ce; print(ce.__version__)"`
-  using the system Python that `%APPDATA%\jupyter\kernels\python3\kernel.json`
-  points to; if stale, run `pip install -e ".[dev]"` in that environment. This
-  is a local-machine setup issue, not a code defect.
+- **Jupyter kernel binding (step 9, notebook execution).** A globally
+  registered `python3` kernelspec (for example under `%APPDATA%\jupyter\kernels\`)
+  can point at a different Python than the one running preflight. Release
+  notebook execution therefore registers a private kernelspec bound to the
+  preflight interpreter (`run_notebooks.py --bind-current-python`), so notebooks
+  always execute against the release tree that was just installed.
 
 [official Python packaging guide]: https://packaging.python.org/en/latest/tutorials/packaging-projects/

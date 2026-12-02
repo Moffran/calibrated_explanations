@@ -34,6 +34,7 @@ import json
 import logging
 import os
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -100,6 +101,45 @@ def configure_notebook_runtime() -> dict[str, str]:
             logger.debug("Windows notebook runtime policy setup skipped: %s", exc)
 
     return applied
+
+
+BOUND_KERNEL_NAME = "ce-notebook-driver-python"
+
+
+def bind_current_python_kernel(kernel_root: Path | None = None) -> str:
+    """Register a private kernelspec that runs notebooks with this interpreter.
+
+    Jupyter resolves kernel names through ``JUPYTER_PATH`` first, then the
+    user-level kernelspec directory. A globally registered ``python3`` kernel
+    can therefore point at a different Python than the one verifying a
+    release. This writes a uniquely named kernelspec whose ``argv`` is
+    ``sys.executable`` into a temporary directory, prepends it to
+    ``JUPYTER_PATH`` and returns its name.
+
+    Parameters
+    ----------
+    kernel_root : Path | None, default=None
+        Directory to hold the kernelspec; a fresh temporary directory if omitted.
+
+    Returns
+    -------
+    str
+        The kernel name to pass to the execute preprocessor.
+    """
+    root = kernel_root or Path(tempfile.mkdtemp(prefix="ce-notebook-kernel-"))
+    spec_dir = root / "kernels" / BOUND_KERNEL_NAME
+    spec_dir.mkdir(parents=True, exist_ok=True)
+    spec = {
+        "argv": [sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+        "display_name": "CE notebook driver (current Python)",
+        "language": "python",
+    }
+    (spec_dir / "kernel.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
+    existing = os.environ.get("JUPYTER_PATH")
+    os.environ["JUPYTER_PATH"] = (
+        str(root) if not existing else os.pathsep.join([str(root), existing])
+    )
+    return BOUND_KERNEL_NAME
 
 
 def discover_notebooks(root: Path) -> list[Path]:
@@ -255,6 +295,11 @@ def run_notebooks(
     cell_timeout: int,
     notebook_timeout: int,
     mode: str,
+    *,
+    notebooks: list[Path] | None = None,
+    inplace: bool = False,
+    include_slow: bool = False,
+    kernel_name: str = "python3",
 ) -> int:
     """Execute notebooks and write a structured JSON execution report.
 
@@ -271,6 +316,16 @@ def run_notebooks(
     mode : str
         ``"advisory"`` or ``"blocking"``.  Blocking mode exits with code 1 on
         any failure; advisory mode always exits with code 0.
+    notebooks : list[Path] | None, default=None
+        Explicit notebooks to execute instead of discovering *notebooks_dir*.
+    inplace : bool, default=False
+        Save each successfully executed notebook back to its source path, so
+        one execution both verifies the notebook and refreshes its outputs.
+    include_slow : bool, default=False
+        Execute notebooks tagged ``ce_skip: slow`` instead of skipping them
+        (release verification executes every governed notebook).
+    kernel_name : str, default="python3"
+        Jupyter kernel used for execution; see :func:`bind_current_python_kernel`.
 
     Returns
     -------
@@ -301,7 +356,7 @@ def run_notebooks(
         return 1
 
     invocation_id = str(uuid.uuid4())
-    notebooks = discover_notebooks(notebooks_dir)
+    notebooks = list(notebooks) if notebooks is not None else discover_notebooks(notebooks_dir)
 
     if not notebooks:
         msg = f"No notebooks found under '{notebooks_dir}'."
@@ -355,6 +410,9 @@ def run_notebooks(
         # ------------------------------------------------------------------ #
         nb_meta: dict[str, Any] = nb.get("metadata", {})
         skip_tag = read_skip_tag(nb_meta)
+
+        if skip_tag == "slow" and include_slow:
+            skip_tag = None
 
         if skip_tag is not None:
             if skip_tag not in KNOWN_SKIP_TAGS:
@@ -426,7 +484,7 @@ def run_notebooks(
         # ------------------------------------------------------------------ #
         # Execute notebook                                                     #
         # ------------------------------------------------------------------ #
-        ep = ExecutePreprocessor(timeout=cell_timeout, kernel_name="python3")
+        ep = ExecutePreprocessor(timeout=cell_timeout, kernel_name=kernel_name)
         resources = {"metadata": {"path": str(nb_path.parent)}}
         status = "passed"
         errors: list[dict[str, Any]] = []
@@ -477,6 +535,8 @@ def run_notebooks(
 
         if status in {"failed", "timed_out"}:
             any_failed = True
+        elif inplace:
+            nbformat.write(nb_out, str(nb_path))
 
         records.append(
             {
@@ -566,6 +626,30 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "Use 'blocking' on release/stable branches per ADR-012."
         ),
     )
+    parser.add_argument(
+        "--notebook",
+        action="append",
+        default=None,
+        help="Execute this notebook (repeatable) instead of discovering --notebooks-dir.",
+    )
+    parser.add_argument(
+        "--inplace",
+        action="store_true",
+        help="Save each successfully executed notebook back to its source file.",
+    )
+    parser.add_argument(
+        "--include-slow",
+        action="store_true",
+        help="Execute notebooks tagged ce_skip: slow instead of skipping them.",
+    )
+    parser.add_argument(
+        "--bind-current-python",
+        action="store_true",
+        help=(
+            "Execute with a private kernelspec bound to this Python interpreter instead "
+            "of whatever 'python3' kernel Jupyter resolves first."
+        ),
+    )
     return parser
 
 
@@ -573,12 +657,17 @@ def main() -> int:
     """Entry point for command-line use."""
     parser = build_arg_parser()
     args = parser.parse_args()
+    kernel_name = bind_current_python_kernel() if args.bind_current_python else "python3"
     return run_notebooks(
         notebooks_dir=Path(args.notebooks_dir),
         output_path=Path(args.output),
         cell_timeout=args.cell_timeout,
         notebook_timeout=args.notebook_timeout,
         mode=args.mode,
+        notebooks=[Path(path) for path in args.notebook] if args.notebook else None,
+        inplace=args.inplace,
+        include_slow=args.include_slow,
+        kernel_name=kernel_name,
     )
 
 
