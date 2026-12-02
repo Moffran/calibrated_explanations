@@ -3016,8 +3016,12 @@ class AlternativeExplanation(CalibratedExplanation):
                 continue
             if f in self.get_explainer().categorical_features:
                 values = np.array(self.get_explainer().feature_values[f])
-                values = np.delete(values, values == discretized[f])
+                # Binned predictions are indexed by position in the full
+                # category sequence, so skip the factual category in place
+                # rather than deleting it and shifting the indices.
                 for value_bin, value in enumerate(values):
+                    if value == discretized[f]:
+                        continue
                     # skip if identical to original
                     if (
                         self.prediction["low"] == instance_low[f][value_bin]
