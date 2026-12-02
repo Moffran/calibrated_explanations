@@ -158,9 +158,9 @@ Löfström, H., Löfström, T., and Hallberg Szabadváry, J. (2024).
 [Ensured: Explanations for Decreasing the Epistemic Uncertainty in Predictions](https://arxiv.org/abs/2410.05479).
 arXiv:2410.05479.
 
-- [Studies and reproduction material](https://github.com/kristinebergs/calibrated-explanations-studies/tree/main/studies/ensured-explanations-for-decreasing-the-epistemic-uncertainty-in-predictions)
-  — **Experimental code available**; pre-computed result archives are not
-  currently included.
+- [Studies and reproduction material](https://github.com/kristinebergs/calibrated-explanations-studies/tree/main/legacy/ensure)
+  — **Experimental code available** as archived 2024 material; pre-computed
+  result archives are not currently included.
 
 ### Calibrated Explanations for Within-Spec Risk Prediction
 
@@ -445,8 +445,8 @@ To cite this software, use the following BibTeX entry:
   title   = {Calibrated Explanations},
   license = {BSD-3-Clause},
   url     = {https://github.com/Moffran/calibrated_explanations},
-  version = {v1.0.2},
-  month   = {October},
+  version = {v1.1.0},
+  month   = {December},
   year    = {2026}
 }
 ```

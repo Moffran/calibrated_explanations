@@ -1,11 +1,11 @@
 {
-  "wheel_path": "dist\\calibrated_explanations-1.0.2-py3-none-any.whl",
-  "sdist_path": "dist\\calibrated_explanations-1.0.2.tar.gz",
+  "wheel_path": "dist\\calibrated_explanations-1.1.0-py3-none-any.whl",
+  "sdist_path": "dist\\calibrated_explanations-1.1.0.tar.gz",
   "wheel_license_members": [
-    "calibrated_explanations-1.0.2.dist-info/licenses/LICENSE"
+    "calibrated_explanations-1.1.0.dist-info/licenses/LICENSE"
   ],
   "sdist_license_members": [
-    "calibrated_explanations-1.0.2/LICENSE"
+    "calibrated_explanations-1.1.0/LICENSE"
   ],
   "wheel_license_metadata": [
     "LICENSE"
@@ -90,6 +90,7 @@
     "src/calibrated_explanations/explanations",
     "src/calibrated_explanations/explanations/__init__.py",
     "src/calibrated_explanations/explanations/_conjunctions.py",
+    "src/calibrated_explanations/explanations/_ranking.py",
     "src/calibrated_explanations/explanations/adapters.py",
     "src/calibrated_explanations/explanations/explanation.py",
     "src/calibrated_explanations/explanations/explanations.py",
@@ -159,6 +160,7 @@
     "src/calibrated_explanations/utils/helper.py",
     "src/calibrated_explanations/utils/int_utils.py",
     "src/calibrated_explanations/utils/perturbation.py",
+    "src/calibrated_explanations/utils/redaction.py",
     "src/calibrated_explanations/utils/rng.py",
     "src/calibrated_explanations/vision.py",
     "src/calibrated_explanations/viz",

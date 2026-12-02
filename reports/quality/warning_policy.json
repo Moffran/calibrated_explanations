@@ -1,9 +1,9 @@
 {
   "policy": "Retained user-visible fallbacks must emit UserWarning plus an INFO log. Internal best-effort fallbacks may remain exempt only when this registry records a reason and the available logger signal.",
   "warnings": {
-    "total": 115,
+    "total": 116,
     "by_category": {
-      "USER_CONTRACT": 97,
+      "USER_CONTRACT": 98,
       "FALLBACK_VISIBLE": 13,
       "DEPRECATION": 5
     },
@@ -73,28 +73,28 @@
       },
       {
         "file": "core/calibrated_explainer.py",
-        "line": 2722,
+        "line": 2723,
         "context": "CalibratedExplainer.predict",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/config_manager.py",
-        "line": 459,
+        "line": 420,
         "context": "ConfigManager.from_sources",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/config_manager.py",
-        "line": 583,
+        "line": 544,
         "context": "ConfigManager._validate_sections",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/config_manager.py",
-        "line": 717,
+        "line": 678,
         "context": "ConfigManager.validate_plugin_config_selection",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
@@ -353,161 +353,161 @@
       },
       {
         "file": "explanations/explanation.py",
-        "line": 95,
+        "line": 101,
         "context": "_log_forwarded_plot_kwargs",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 440,
+        "line": 446,
         "context": "CalibratedExplanation._validate_prediction_invariant",
         "message_snippet": "Prediction interval invariant violated: low > high",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 450,
+        "line": 456,
         "context": "CalibratedExplanation._validate_prediction_invariant",
         "message_snippet": "Prediction invariant violated: predict not in [low, high]",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1585,
+        "line": 1591,
         "context": "CalibratedExplanation.add_new_rule_condition",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1591,
+        "line": 1597,
         "context": "CalibratedExplanation.add_new_rule_condition",
         "message_snippet": "Alternatives for all categorical features are already included",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1601,
+        "line": 1607,
         "context": "CalibratedExplanation.add_new_rule_condition",
         "message_snippet": "Rule already included",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1617,
+        "line": 1623,
         "context": "CalibratedExplanation.add_new_rule_condition",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1626,
+        "line": 1632,
         "context": "CalibratedExplanation.add_new_rule_condition",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1694,
+        "line": 1700,
         "context": "CalibratedExplanation.add_new_rule_condition",
         "message_snippet": "The alternative explanation is identical to the original explanation",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1965,
+        "line": 1971,
         "context": "FactualExplanation._check_preconditions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 1972,
+        "line": 1978,
         "context": "FactualExplanation._check_preconditions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 2450,
+        "line": 2456,
         "context": "FactualExplanation.add_conjunctions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 2462,
+        "line": 2468,
         "context": "FactualExplanation.add_conjunctions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 2579,
+        "line": 2585,
         "context": "FactualExplanation.plot",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 2695,
+        "line": 2701,
         "context": "FactualExplanation.plot",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 2957,
+        "line": 2963,
         "context": "AlternativeExplanation._check_preconditions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 2964,
+        "line": 2970,
         "context": "AlternativeExplanation._check_preconditions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 4049,
+        "line": 4055,
         "context": "AlternativeExplanation.add_conjunctions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 4065,
+        "line": 4071,
         "context": "AlternativeExplanation.add_conjunctions",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 4192,
+        "line": 4198,
         "context": "AlternativeExplanation.plot",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 4386,
+        "line": 4394,
         "context": "FastExplanation.add_conjunctions",
         "message_snippet": "The add_conjunctions method is currently not supported for `FastExplanation`, making this call resulting in no change.",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 4403,
+        "line": 4411,
         "context": "FastExplanation.add_new_rule_condition",
         "message_snippet": "The add_new_rule_condition method is currently not supported for `FastExplanation`, making this call resulting in no change.",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanation.py",
-        "line": 4564,
+        "line": 4572,
         "context": "FastExplanation.plot",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
@@ -542,14 +542,21 @@
       },
       {
         "file": "explanations/explanations.py",
-        "line": 3119,
+        "line": 3115,
         "context": "MultiClassCalibratedExplanations.plot_alternative",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanations.py",
-        "line": 3288,
+        "line": 3139,
+        "context": "MultiClassCalibratedExplanations.plot_alternative",
+        "message_snippet": "<f-string>",
+        "category": "USER_CONTRACT"
+      },
+      {
+        "file": "explanations/explanations.py",
+        "line": 3291,
         "context": "MultiClassCalibratedExplanations.plot_factual",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
@@ -647,70 +654,70 @@
       },
       {
         "file": "plugins/registry.py",
-        "line": 204,
+        "line": 206,
         "context": "_warn_untrusted_plugin",
         "message_snippet": "Skipping untrusted plugin '%s' from %s discovered via %s. Set CE_TRUST_PLUGIN, add it to [tool.calibrated_explanations.plugins].trusted, or register the plugin ",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 287,
+        "line": 289,
         "context": "_verify_plugin_checksum",
         "message_snippet": "Cannot verify checksum for plugin '%s'; module file missing.",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 298,
+        "line": 300,
         "context": "_verify_plugin_checksum",
         "message_snippet": "Cannot read module for checksum verification for plugin '%s'.",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 1756,
+        "line": 1796,
         "context": "load_entrypoint_plugins",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 1787,
+        "line": 1827,
         "context": "load_entrypoint_plugins",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 1810,
+        "line": 1850,
         "context": "load_entrypoint_plugins",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 1825,
+        "line": 1865,
         "context": "load_entrypoint_plugins",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 1839,
+        "line": 1879,
         "context": "load_entrypoint_plugins",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 1858,
+        "line": 1898,
         "context": "load_entrypoint_plugins",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "plugins/registry.py",
-        "line": 1906,
+        "line": 1946,
         "context": "load_entrypoint_plugins",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"

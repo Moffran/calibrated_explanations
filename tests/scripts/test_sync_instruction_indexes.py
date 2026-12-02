@@ -203,6 +203,7 @@ description: The name does not match the directory.
             "directory",
         ),
     ],
+    ids=["adr-missing-description", "skill-name-mismatch"],
 )
 def test_should_reject_invalid_metadata_when_checking(
     tmp_path: Path, source_path: str, content: str, expected_message: str, capsys

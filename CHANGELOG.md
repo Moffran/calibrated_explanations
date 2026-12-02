@@ -3,7 +3,11 @@
 
 ## [Unreleased]
 
-[Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.0.2...main)
+[Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.0...main)
+
+## [v1.1.0](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.1.0) - 2026-12-02
+
+[Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.0.2...v1.1.0)
 
 ### Added
 

@@ -295,6 +295,21 @@ def test_should_reject_unsafe_or_overlapping_configuration(tmp_path, capsys, sou
         "space ",
         "a:b",
     ],
+    # Explicit ids keep path-like values (e.g. a drive path) out of generated reports.
+    ids=[
+        "empty",
+        "absolute",
+        "drive",
+        "backslash",
+        "parent",
+        "double-slash",
+        "dot-prefix",
+        "reserved-name",
+        "reserved-segment",
+        "trailing-dot",
+        "trailing-space",
+        "colon",
+    ],
 )
 def test_should_reject_non_portable_relative_paths(value):
     with pytest.raises(ValidationError):

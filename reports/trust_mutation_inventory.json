@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T15:36:50+00:00",
+  "generated_at": "2026-12-02T17:10:08+00:00",
   "package_root": "src/calibrated_explanations",
   "records": [
     {
@@ -33,20 +33,6 @@
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 897,
-      "mutation_kind": "primitive_call.clear_trusted_identifiers",
-      "symbol": "clear_trusted_identifiers"
-    },
-    {
-      "file": "calibrated_explanations/plugins/registry.py",
-      "is_allowed": true,
-      "line": 915,
-      "mutation_kind": "primitive_call.clear_trusted_identifiers",
-      "symbol": "clear_trusted_identifiers"
-    },
-    {
-      "file": "calibrated_explanations/plugins/registry.py",
-      "is_allowed": true,
       "line": 933,
       "mutation_kind": "primitive_call.clear_trusted_identifiers",
       "symbol": "clear_trusted_identifiers"
@@ -54,91 +40,105 @@
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 935,
+      "line": 951,
       "mutation_kind": "primitive_call.clear_trusted_identifiers",
       "symbol": "clear_trusted_identifiers"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 1092,
+      "line": 969,
+      "mutation_kind": "primitive_call.clear_trusted_identifiers",
+      "symbol": "clear_trusted_identifiers"
+    },
+    {
+      "file": "calibrated_explanations/plugins/registry.py",
+      "is_allowed": true,
+      "line": 971,
+      "mutation_kind": "primitive_call.clear_trusted_identifiers",
+      "symbol": "clear_trusted_identifiers"
+    },
+    {
+      "file": "calibrated_explanations/plugins/registry.py",
+      "is_allowed": true,
+      "line": 1129,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 1301,
+      "line": 1339,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 1417,
+      "line": 1456,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 1514,
+      "line": 1554,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2009,
+      "line": 2050,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2058,
+      "line": 2099,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2102,
+      "line": 2143,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2146,
+      "line": 2187,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2185,
+      "line": 2226,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2199,
+      "line": 2240,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2214,
+      "line": 2255,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     },
     {
       "file": "calibrated_explanations/plugins/registry.py",
       "is_allowed": true,
-      "line": 2229,
+      "line": 2270,
       "mutation_kind": "primitive_call.update_trusted_identifier",
       "symbol": "update_trusted_identifier"
     }
