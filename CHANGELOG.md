@@ -212,10 +212,15 @@
   event is validated, returned or logged; secrets are never hashed and the
   input is not modified. Schema-marked plugin config keys are now also
   redacted in the raw `env.CE_PLUGIN_CONFIG_JSON` and `pyproject.plugin_configs`
-  export snapshots, not only in the effective plugin config. Checksum-failure
+  export snapshots, not only in the effective plugin config, and secret-like
+  keys in every exported pyproject section (unknown keys kept by
+  `strict=False`) are redacted too. Checksum-failure
   and feature-filter governance events no longer copy exception messages into
   `reason`: they carry a fixed reason with the existing reason code and
   structured details (`error_type`, `param`, expected and computed digests).
+  A declared checksum that is not a well-formed SHA-256 hex digest is
+  reported as `"<redacted>"`, so a value supplied as a checksum cannot leak
+  through the event.
   Event schemas are unchanged. Limits: redaction is key-based and does not
   detect secrets or personal data in free text; operational debug logs and
   exceptions raised to the caller are unchanged.

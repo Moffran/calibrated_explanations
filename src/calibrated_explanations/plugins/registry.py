@@ -19,6 +19,7 @@ import importlib
 import importlib.metadata as importlib_metadata
 import inspect
 import logging
+import re
 import sys
 import warnings
 from dataclasses import dataclass, field
@@ -31,6 +32,7 @@ from ..core.config_manager import get_process_config_manager
 from ..governance.events import emit_plugin_governance_event
 from ..logging import ensure_logging_context_filter, logging_context
 from ..utils.exceptions import ConfigurationError, ValidationError
+from ..utils.redaction import REDACTED
 from ._trust import (
     clear_trusted_identifiers,
     mutate_trust_atomic,
@@ -319,6 +321,13 @@ def _verify_plugin_checksum(plugin: ExplainerPlugin, meta: Mapping[str, Any]) ->
 
 _CHECKSUM_FAILURE_REASON = "Plugin checksum validation failed"
 _CHECKSUM_FAILURE_DETAIL_KEYS = ("param", "expected_type", "actual_type", "expected", "actual")
+_CHECKSUM_DIGEST_KEYS = frozenset({"expected", "actual"})
+_SHA256_HEXDIGEST = re.compile(r"[0-9a-f]{64}")
+
+
+def _is_sha256_hexdigest(value: Any) -> bool:
+    """Return whether *value* is a lowercase SHA-256 hex digest."""
+    return isinstance(value, str) and _SHA256_HEXDIGEST.fullmatch(value) is not None
 
 
 def _checksum_failure_details(exc: ValidationError) -> dict[str, Any]:
@@ -327,11 +336,20 @@ def _checksum_failure_details(exc: ValidationError) -> dict[str, Any]:
     The event carries the exception type and an allowlist of structured fields
     (the expected and computed SHA-256 digests or the offending type), never the
     exception message, whose free text is not screened for sensitive values.
+    The declared checksum is caller-supplied text, so ``expected`` and
+    ``actual`` are kept only when they are well-formed SHA-256 hex digests and
+    are otherwise replaced by the redaction marker.
     """
     raw = getattr(exc, "details", None)
     raw = raw if isinstance(raw, Mapping) else {}
     details: dict[str, Any] = {"error_type": type(exc).__name__}
-    details.update({key: raw[key] for key in _CHECKSUM_FAILURE_DETAIL_KEYS if key in raw})
+    for key in _CHECKSUM_FAILURE_DETAIL_KEYS:
+        if key not in raw:
+            continue
+        value = raw[key]
+        if key in _CHECKSUM_DIGEST_KEYS and not _is_sha256_hexdigest(value):
+            value = REDACTED
+        details[key] = value
     return details
 
 

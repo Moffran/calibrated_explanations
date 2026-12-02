@@ -758,7 +758,10 @@ class ConfigManager:
                     self._pyproject_snapshot.get(section, {})
                 )
             else:
-                values[f"pyproject.{section}"] = dict(self._pyproject_snapshot.get(section, {}))
+                # strict=False keeps unknown keys, so every section is screened.
+                values[f"pyproject.{section}"] = redact(
+                    dict(self._pyproject_snapshot.get(section, {}))
+                )
             sources[f"pyproject.{section}"] = "pyproject"
         values["diagnostic.plugin_config_export_schema_version"] = (
             _PLUGIN_CONFIG_EXPORT_SCHEMA_VERSION

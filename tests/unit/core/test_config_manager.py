@@ -423,3 +423,25 @@ def test_should_redact_schema_marked_and_nested_plugin_config_without_mutation(c
     assert caplog.records  # the export event is still emitted
     for record in caplog.records:
         assert _SENTINEL not in json.dumps(record.__dict__, default=str)
+
+
+def test_should_redact_env_plugin_config_and_unknown_pyproject_keys_in_export() -> None:
+    manager = ConfigManager(
+        env_snapshot={
+            "CE_PLUGIN_CONFIG_JSON": json.dumps({"example.plugin": {"endpoint": _SENTINEL}})
+        },
+        pyproject_snapshot={**_EMPTY_PYPROJECT, "telemetry": {"api_token": _SENTINEL}},
+        strict=False,  # keeps the unknown telemetry key in the snapshot
+    )
+
+    snapshot = manager.export_effective(
+        plugin_config_schemas={
+            "example.plugin": {"version": 1, "keys": {"endpoint": {"sensitive": True}}}
+        }
+    )
+
+    assert snapshot.values["env.CE_PLUGIN_CONFIG_JSON"] == {
+        "example.plugin": {"endpoint": "<redacted>"}
+    }
+    assert snapshot.values["pyproject.telemetry"] == {"api_token": "<redacted>"}
+    assert _SENTINEL not in json.dumps(dict(snapshot.values), default=str)

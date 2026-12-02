@@ -199,7 +199,9 @@ Item 1 in `development/adrs/ADR-034-centralized-configuration-management.md`).
   failure reports `reason_code: "checksum_validation_failed"`, the fixed
   reason `"Plugin checksum validation failed"` and only structured details:
   `error_type`, `param`, the expected and computed SHA-256 digests, or the
-  offending type. A feature-filter fallback reports a fixed reason and
+  offending type. The declared (expected) checksum is caller-supplied, so it is
+  kept only when it is a well-formed SHA-256 hex digest and is otherwise
+  reported as `"<redacted>"`. A feature-filter fallback reports a fixed reason and
   `error_type`.
 - Limits: redaction inspects keys, not free text or values. It does not detect
   secrets or personal data inside strings, identifiers or messages, so keep

@@ -5,7 +5,7 @@ status: "accepted"
 description: "Governing architectural decision for `ConfigManager` and the centralized configuration surface. Gaps 1–2 are formally deferred post-v1.0 per §Open Items; remains active as long as `ConfigManager` governs CE configuration."
 superseded_by: []
 ---
-> **Status note (2026-06-04):** Last edited 2026-06-04 to add §8 provisional plugin config hardening: raw snapshotting, source attribution, redaction, trusted binding after plugin trust/metadata resolution, and provisional export diagnostics. The plugin config surface is a hardened implementation milestone, not a compatibility-frozen contract.
+> **Status note (2026-12-02):** Last edited 2026-12-02 to record the v1.1.0 governance-log redaction resolution of Open Item 1 (#207). Edited 2026-06-04 to add §8 provisional plugin config hardening: raw snapshotting, source attribution, redaction, trusted binding after plugin trust/metadata resolution, and provisional export diagnostics. The plugin config surface is a hardened implementation milestone, not a compatibility-frozen contract.
 > Archive after: Retain indefinitely as architectural record
 > Implementation window: v0.11.1–v1.0.0
 
@@ -152,8 +152,9 @@ target-release ownership.
 - Migration requires touchpoints across several modules in phases.
 - Strict validation will surface latent misconfigurations in user `pyproject.toml` files.
 - Config diagnostics redact secret-like keys and schema-marked sensitive plugin
-  values. Wider governance-log redaction remains tracked separately (see Open
-  Items).
+  values. Since v1.1.0 (#207) plugin and feature-filter governance events use
+  the same key-based redaction (see Open Items 1); free-text secret detection is
+  not provided.
 - Schema-backed event emission is governed separately and closes through the release
   plan.
 - Centralized snapshot-based configuration changes the effective behavior of some
@@ -174,7 +175,7 @@ Use ADR-011 deprecation process for any public API changes during implementation
 - Phase A (v0.11.1): centralized authority and governance-schema closure landed for runtime ConfigManager adoption and `governance.config` lifecycle-event schema alignment.
 - Phase B (v0.11.2): completed migration of `cache/cache.py`, `parallel/parallel.py`, `core/explain/_feature_filter.py`, and `core/prediction/orchestrator.py` to ConfigManager-owned reads.
 - CI enforcement: `scripts/quality/check_config_manager_usage.py --scope targeted --report reports/config_manager_usage_report.json` reports zero violations as of 2026-04-20.
-- Remaining deferred items: wider governance-log redaction and any compatibility-frozen export contract beyond the current diagnostic schema markers (see Open Items).
+- Remaining deferred items: any compatibility-frozen export contract beyond the current diagnostic schema markers (see Open Items). Governance-log redaction was delivered in v1.1.0 (#207).
 - Evidence commands:
    - `python scripts/quality/check_config_manager_usage.py --scope targeted --report reports/config_manager_usage_report.json`
    - `python -m pytest -q tests/scripts/test_check_config_manager_usage.py -o addopts= --no-cov`
@@ -335,6 +336,17 @@ and a documented selected/trusted/installed/configured plugin state matrix.
    **Status:** Declared out of scope for v1.0.0-rc. Sensitive-value redaction for
    diagnostic paths is sufficient; the broader governance-log posture is a post-v1.0
    hardening item and does not block the release.
+   **Resolution (v1.1.0, #207):** Delivered. One internal key-based policy
+   (`calibrated_explanations.utils.redaction`) serves the effective-config export
+   (all env and pyproject snapshots, including raw plugin config snapshots with
+   schema-marked keys) and the `details` of plugin and feature-filter governance
+   events. Checksum-failure and feature-filter events carry a fixed `reason` and
+   structured details instead of exception text, and a declared checksum is kept
+   only when it is a well-formed SHA-256 digest. Residual limits, accepted for
+   v1.1.0: redaction inspects keys, not free-text values or identifiers;
+   operational debug logs, the discovery report and exceptions raised to the
+   caller are not rewritten. Any free-text or PII detection would need a new
+   decision.
 
 2. **Export payload schema contract:** `export_effective()` carries diagnostic
    schema markers, including a provisional plugin config export marker. A

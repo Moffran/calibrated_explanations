@@ -598,11 +598,14 @@ def test_should_redact_nested_secret_details_in_returned_and_logged_plugin_event
     )
 
 
+WRONG_SHA256 = "ab" * 32
+
+
 def test_should_keep_checksum_digests_but_not_the_exception_message_in_failure_events(
     caplog: pytest.LogCaptureFixture,
 ):
     class Plugin:
-        plugin_meta = base_meta(name="tests.checksum.mismatch", checksum={"sha256": "deadbeef"})
+        plugin_meta = base_meta(name="tests.checksum.mismatch", checksum={"sha256": WRONG_SHA256})
 
     with (
         caplog.at_level("INFO", logger="calibrated_explanations.governance.plugins"),
@@ -618,8 +621,31 @@ def test_should_keep_checksum_digests_but_not_the_exception_message_in_failure_e
     assert record.reason == "Plugin checksum validation failed"
     assert record.reason_code == "checksum_validation_failed"
     assert record.details["error_type"] == "ValidationError"
-    assert record.details["expected"] == "deadbeef"
+    assert record.details["expected"] == WRONG_SHA256
     assert len(record.details["actual"]) == 64  # the computed SHA-256, kept for diagnosis
+
+
+def test_should_not_copy_a_non_digest_checksum_into_failure_events(
+    caplog: pytest.LogCaptureFixture,
+):
+    class Plugin:
+        plugin_meta = base_meta(name="tests.checksum.secret", checksum={"sha256": SENTINEL})
+
+    with (
+        caplog.at_level("INFO", logger="calibrated_explanations.governance.plugins"),
+        pytest.raises(ValidationError, match="Checksum mismatch"),
+    ):
+        registry.register_explanation_plugin(
+            "tests.checksum.secret", Plugin(), metadata=Plugin.plugin_meta, source="manual"
+        )
+
+    record = decision_records(caplog, "checksum_failure")[-1]
+    payload = {key: getattr(record, key) for key in record.__dict__}
+    validate_governance_event(payload)
+    # The registry lowercases the declared checksum before comparing it.
+    assert SENTINEL.lower() not in json.dumps(_record_extras(record), default=str).lower()
+    assert record.details["expected"] == "<redacted>"
+    assert len(record.details["actual"]) == 64
 
 
 @pytest.mark.parametrize("path", ["register", "entrypoint"])
