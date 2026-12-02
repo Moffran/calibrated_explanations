@@ -30,7 +30,7 @@
 ## Public API surface under test
 
 - `WrapCalibratedExplainer(model).fit(X, y).calibrate(X_cal, y_cal)`
-- `explainer.predict_proba(X_test, threshold=t)` → probability array `P(Y > t | X)`
+- `explainer.predict_proba(X_test, threshold=t)` → probability array `P(Y <= t | X)`
 
 ## Fixture / data contract
 
@@ -61,7 +61,7 @@ explainer = WrapCalibratedExplainer(RandomForestRegressor(n_estimators=10, rando
 explainer.fit(X_proper, y_proper)
 explainer.calibrate(X_cal, y_cal)
 
-# predict P(Y > threshold | X)
+# predict P(Y <= threshold | X)
 result = explainer.predict_proba(X_test, threshold=0.0)
 ```
 

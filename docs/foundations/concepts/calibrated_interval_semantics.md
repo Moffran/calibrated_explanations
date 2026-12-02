@@ -69,6 +69,10 @@ Do not merge these into one guarantee statement.
 ### Explicit non-guarantees
 - No guarantee for threshold probability calibration under drift.
 - No guarantee that threshold semantics imply causal actionability.
+- No joint guarantee across thresholds: each threshold event is calibrated
+  separately, so the probabilities need not be monotone in the threshold and
+  do not form a predictive distribution. See
+  {doc}`probabilistic_regression`.
 
 ### Explanation-envelope and feature-level limits
 - Feature-level probability shifts and envelopes describe model response patterns.

@@ -2502,7 +2502,8 @@ class CalibratedExplainer:
             - threshold : float, int, or array-like of shape (n_samples,), optional, default=None
                 Specifies the threshold for probabilistic regression. Returns calibrated probabilities
                 P(y <= threshold) for regression tasks. Classification calls with this
-                parameter raise ``ValidationError``.
+                parameter raise ``ValidationError``. Each threshold event is calibrated
+                separately; see ``predict_proba`` for what that implies.
 
             - low_high_percentiles : tuple of two floats, optional, default=(5, 95)
                 The lower and upper percentiles used to calculate the prediction interval for regression tasks.
@@ -2749,7 +2750,11 @@ class CalibratedExplainer:
         threshold : float, int or array-like of shape (n_samples,), optional, default=None
             Threshold values used with regression to get probability of being below the
             threshold. Classification calls with this parameter raise
-            ``ValidationError``.
+            ``ValidationError``. A scalar ``t`` gives ``P(y <= t)``, a tuple
+            ``(low, high)`` gives ``P(low < y <= high)``, and a sequence gives one
+            such event per instance. Each threshold is calibrated separately, so
+            probabilities for different thresholds need not be monotone and do not
+            form a distribution; a tuple is not the difference of two scalar results.
 
         Raises
         ------

@@ -69,9 +69,9 @@ Automated pytest tests calling CE-TIF-PRED-PROB-001.
 
 ## Assumption boundary
 
-This requirement verifies that exceedance probability values are in [0, 1]. It does not verify:
+This requirement verifies that threshold-event probability values are in [0, 1]. It does not verify:
 
-- Frequency-calibration of P(Y > threshold | X).
+- Frequency-calibration of P(Y <= threshold | X).
 - CPS coverage guarantees at any significance level.
 - Distribution shift robustness.
 

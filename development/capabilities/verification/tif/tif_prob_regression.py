@@ -104,7 +104,7 @@ def run_prob_regression_tif_scenario(
     Parameters
     ----------
     threshold : float
-        Scalar threshold for P(Y > threshold | X). Default 0.0.
+        Scalar threshold for P(Y <= threshold | X). Default 0.0.
 
     Returns
     -------
