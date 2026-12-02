@@ -1,11 +1,11 @@
 {
-  "wheel_path": "dist\\calibrated_explanations-1.1.0-py3-none-any.whl",
-  "sdist_path": "dist\\calibrated_explanations-1.1.0.tar.gz",
+  "wheel_path": "dist\\calibrated_explanations-1.1.1-py3-none-any.whl",
+  "sdist_path": "dist\\calibrated_explanations-1.1.1.tar.gz",
   "wheel_license_members": [
-    "calibrated_explanations-1.1.0.dist-info/licenses/LICENSE"
+    "calibrated_explanations-1.1.1.dist-info/licenses/LICENSE"
   ],
   "sdist_license_members": [
-    "calibrated_explanations-1.1.0/LICENSE"
+    "calibrated_explanations-1.1.1/LICENSE"
   ],
   "wheel_license_metadata": [
     "LICENSE"
