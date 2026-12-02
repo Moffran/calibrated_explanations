@@ -11,6 +11,10 @@ This is technically implemented as **Thresholded Regression**: you supply a `thr
 - **Assumptions**: calibration and deployment data are exchangeable or distribution-matched.
 - **Explicit non-guarantees**: no guarantee under drift or causal actionability from threshold probabilities.
 - **Explanation-envelope limits**: feature-level probability shifts summarize model behavior under perturbation.
+- **One event per threshold**: each threshold is calibrated separately, so probabilities for
+  different thresholds need not be monotone and do not form a distribution; a tuple is calibrated
+  directly, not as a difference of two scalar probabilities. See
+  {doc}`../foundations/concepts/probabilistic_regression`.
 - **Formal semantics**: {doc}`../foundations/concepts/calibrated_interval_semantics`.
 
 ## Supported signatures
@@ -72,6 +76,7 @@ explanation = explainer.explain_factual(
 - **`threshold`**:
   - Scalar `t`: treated as a binary classification boundary.
   - Tuple `(low, high)`: treated as an interval containment query.
+  - Sequence with one scalar or tuple per instance: one event per instance.
 - **`uq_interval`**: Returns the uncertainty bound on the **probability estimate** itself (aleatoric + epistemic uncertainty on the score).
 
 Entry-point tier: Tier 2.

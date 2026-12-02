@@ -8,8 +8,8 @@ adr_links:
 
 claim_text: >
   calibrated_explanations supports probabilistic regression queries through
-  WrapCalibratedExplainer, returning empirical exceedance probabilities for a
-  scalar threshold as calibrated probability values.
+  WrapCalibratedExplainer, returning calibrated probabilities of the event
+  y <= threshold for a scalar threshold.
 
 public_api:
   - calibrated_explanations.core.wrap_explainer.WrapCalibratedExplainer.predict_proba
@@ -35,9 +35,11 @@ assumptions:
     predict_proba with threshold=.
   - The threshold parameter must be a scalar float; the API raises ValidationError if
     threshold is omitted for a regression task.
-  - The probability returned is empirical (conformal predictive system based on CPS).
-    Coverage guarantees hold under exchangeability of calibration and test instances.
-  - This claim does not assert frequency-calibration of P(Y > threshold | X); it
+  - The probability is a Venn-Abers estimate for the single event y <= threshold,
+    calibrated on split-CPS scores (ADR-021 section 3). Venn-Abers validity assumes
+    exchangeability of calibration and test instances and holds per event; no joint
+    coherence (monotonicity) across thresholds is claimed.
+  - This claim does not assert frequency-calibration of P(Y <= threshold | X); it
     asserts that the returned array is in [0, 1], has the correct shape, and is
     instance-wise for a frozen calibration state (CE-REQ-PRED-PROB-INSTANCE-001 requires
     identical outputs regardless of batch size, order or co-batched objects).

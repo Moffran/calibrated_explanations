@@ -69,7 +69,7 @@ Test IDs:
 This requirement verifies the API contract and output bounds only. It does not verify:
 
 - CPS coverage guarantees at any specific significance level.
-- Frequency-calibration of P(Y > threshold | X).
+- Frequency-calibration of P(Y <= threshold | X).
 - Distribution shift robustness.
 
 See `CE-CAP-PRED-PROB-001` for the full assumption statement.

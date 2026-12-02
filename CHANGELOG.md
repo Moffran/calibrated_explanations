@@ -225,6 +225,23 @@
   detect secrets or personal data in free text; operational debug logs and
   exceptions raised to the caller are unchanged.
 
+### Documentation / Governance
+
+- **Probabilistic regression: one calibrated event per threshold (#252,
+  ADR-021 §3).** Documentation only; no algorithm, output or API change. Each
+  threshold (scalar, tuple or per-instance) is calibrated by its own
+  Venn-Abers calibrator, so probabilities for different thresholds are not
+  guaranteed to be monotone in the threshold and do not form a predictive
+  distribution, even though the underlying CPS is monotone. A tuple
+  `(a, b)` is calibrated directly on `a < y <= b`, not as the difference of
+  two scalar probabilities. The docs separate Venn-Abers multiprobability
+  validity, the point estimate, empirical calibration and joint coherence,
+  and state that sorting, clipping or isotonic smoothing across thresholds is
+  not applied and is not justified without separate analysis. See
+  `docs/foundations/concepts/probabilistic_regression.md`. The capability
+  claim `CE-CAP-PRED-PROB-001` and its requirements and TIF now name the event
+  `P(Y <= t)`, matching the API (they said `P(Y > t)`).
+
 ## [v1.0.2](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.0.2) - 2026-10-20
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.0.1...v1.0.2)
