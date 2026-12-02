@@ -5,6 +5,33 @@
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.0...main)
 
+### Fixed
+
+- **Categorical alternatives carried another category's prediction (#270):**
+  `explore_alternatives` removed the factual category from the list of
+  candidate values and then looked up predictions and intervals by the
+  shortened list's positions. The predictions themselves are stored by
+  position in the full category list, so every category after the factual
+  one received the prediction and interval of its neighbour. The last
+  category was dropped or replaced, and binary features whose factual value
+  was the first category could lose their only alternative. The factual
+  category is now skipped in place. Every categorical alternative now carries
+  the calibrated prediction and interval of the instance perturbed to the
+  category it names. Categories whose interval differs from the factual one
+  are no longer missing. Conjunction candidates, ranking and serialized
+  payloads follow from those corrected values. Alternatives whose interval
+  equals the factual interval are still filtered on purpose. Numerical
+  features, factual explanations and guarded alternatives are unchanged.
+  The public API is unchanged.
+
+  **Impact on earlier results:** the same lookup has existed since the first
+  public release and was reproduced on v1.1.0. Earlier releases may therefore
+  have produced misleading categorical alternatives whenever the factual
+  value was not the last category of a categorical feature. Regenerate
+  categorical alternative explanations, including stored `to_json()`
+  payloads, plots and narratives, that were produced with an affected
+  version and are still in use.
+
 ## [v1.1.0](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.1.0) - 2026-12-02
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.0.2...v1.1.0)
