@@ -29,7 +29,7 @@ from ..api.params import reject_unsupported_narrative_kwargs
 from ..core.prediction_helpers import validate_and_prepare_input
 from ..utils import EntropyDiscretizer, RegressorDiscretizer, prepare_for_saving
 from ..utils.deprecations import deprecate
-from ..utils.exceptions import ValidationError
+from ..utils.exceptions import ConfigurationError, ValidationError
 from ..utils.helper import calculate_metrics
 from ._ranking import select_rules
 from .explanation import AlternativeExplanation, FactualExplanation, FastExplanation
@@ -1897,6 +1897,12 @@ class AlternativeExplanations(CalibratedExplanations):
         inner = frozen
         while not hasattr(type(inner), "predict_proba") and hasattr(inner, "explainer"):
             inner = inner.explainer
+        if getattr(inner, "oob", False) is True:
+            raise ConfigurationError(
+                "filter_by_target_confidence is not supported with oob=True: it would score "
+                "the calibration rows, which are the training rows, in-sample.",
+                details={"param": "oob", "operation": "filter_by_target_confidence"},
+            )
         raw = np.asarray(inner.predict_proba(x_cal))
         # predict_proba may return 1-D (positive-class only) or 2-D (n × K).
         proba_cal = raw[:, 1] if raw.ndim == 2 else raw

@@ -50,6 +50,10 @@ from .validation import check_interval_runtime_metadata
 if TYPE_CHECKING:
     from ..calibrated_explainer import CalibratedExplainer
 
+# The only interval plugin that feeds out-of-bag calibration predictions to its
+# calibrators (via ``explainer.predict_calibration()``); see issue #272.
+_OOB_INTERVAL_PLUGIN = "core.interval.legacy"
+
 
 def _freeze_context_value(value: Any) -> Any:
     if isinstance(value, Mapping):
@@ -870,12 +874,25 @@ class PredictionOrchestrator:
         metadata: Mapping[str, Any],
     ) -> Tuple[Any, str | None]:
         """Resolve and instantiate the interval calibrator for the active mode."""
+        oob = getattr(self.explainer, "oob", False) is True
+        if oob and fast:
+            raise ConfigurationError(
+                "FAST explanations are not supported with oob=True: their calibrators score "
+                "perturbed copies of the training rows, for which no out-of-bag predictions exist.",
+                details={"param": "oob", "conflict": "fast"},
+            )
         self.ensure_interval_runtime_state()
         hints = self.gather_interval_hints(fast=fast)
         with logging_context(
             explainer_id=getattr(self.explainer, "id", None),
         ):
             plugin, identifier = self.resolve_interval_plugin(fast=fast, hints=hints)
+            if oob and identifier != _OOB_INTERVAL_PLUGIN:
+                raise ConfigurationError(
+                    f"oob=True requires the built-in interval plugin '{_OOB_INTERVAL_PLUGIN}'; "
+                    f"'{identifier}' does not receive the out-of-bag calibration predictions.",
+                    details={"param": "oob", "interval_plugin": identifier},
+                )
             with logging_context(plugin_identifier=identifier):
                 context = self.build_interval_context(
                     fast=fast,

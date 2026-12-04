@@ -301,11 +301,19 @@ class LegacyIntervalCalibratorPlugin(IntervalCalibratorPlugin):
                         },
                     )
                 predict_function = getattr(explainer, "predict_function", None)
+            # With oob=True the calibration rows are the training rows: score them
+            # with the learner's out-of-bag probabilities, not in-sample (#272).
+            cprobs = (
+                explainer.predict_calibration()
+                if explainer is not None and getattr(explainer, "oob", False) is True
+                else None
+            )
             calibrator = VennAbers(
                 x_cal,
                 y_cal,
                 learner,
                 bins,
+                cprobs=cprobs,
                 difficulty_estimator=difficulty,
                 predict_function=predict_function,
             )

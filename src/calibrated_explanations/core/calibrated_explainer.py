@@ -47,7 +47,7 @@ except ModuleNotFoundError:  # pragma: no cover - fallback for <3.11
 
 # Core imports (no cross-sibling dependencies)
 from ..calibration.interval_wrappers import is_fast_interval_collection
-from ..utils import assert_threshold, check_is_fitted, convert_targets_to_numeric, safe_isinstance
+from ..utils import assert_threshold, check_is_fitted, convert_targets_to_numeric
 
 from ..utils.exceptions import (
     ConfigurationError,
@@ -62,6 +62,7 @@ from .validation import (
     validate_features_to_ignore,
     validate_inputs_matrix,
     validate_low_high_percentiles,
+    validate_oob_calibration_predictions,
 )
 from .prediction.interval_summary import IntervalSummary, coerce_interval_summary
 from .prediction_helpers import resolve_conditional_bins
@@ -311,7 +312,14 @@ class CalibratedExplainer:
             Optional crepes ``DifficultyEstimator`` instance for regression tasks.
         **kwargs : Any
             Advanced configuration flags preserved for backward compatibility.
-            Includes `condition_source` ("observed" or "prediction", default="prediction").
+            Includes `condition_source` ("observed" or "prediction", default="prediction")
+            and `oob` (bool, default=False). With ``oob=True``, ``x_cal``/``y_cal`` must be
+            the learner's training rows in their original order; the calibrators are fitted
+            on the learner's out-of-bag predictions and the observed ``y_cal``. OOB
+            calibration has no exact finite-sample validity guarantee, and FAST
+            explanations, difficulty estimators, custom ``predict_function`` values,
+            non-built-in interval plugins, appended calibration data and reject
+            policies are rejected with it.
 
         Notes
         -----
@@ -355,43 +363,32 @@ class CalibratedExplainer:
         # Caller can pass suppress_crepes_errors=True via kwargs to avoid raising on
         # crepes broadcasting/shape errors (useful for synthetic tiny datasets).
         self.suppress_crepes_errors = kwargs.get("suppress_crepes_errors", False)
-        self.oob = kwargs.get("oob", False)
+        # Out-of-bag calibration (issue #272): the calibration rows are the
+        # learner's training rows. The observed targets are kept as given; the
+        # calibrators score the rows with the learner's OOB predictions (see
+        # predict_calibration). Never substitute predictions for targets.
+        self.oob = bool(kwargs.get("oob", False))
+        if self.oob and kwargs.get("predict_function") is not None:
+            raise ConfigurationError(
+                "oob=True cannot be combined with a custom predict_function: the out-of-bag "
+                "calibration scores come from the learner and would not match the scores of "
+                "the custom function used for new instances.",
+                details={"param": "oob", "conflict": "predict_function"},
+            )
         self._categorical_value_counts_cache: Dict[int, Dict[Any, int]] | None = None
         self._numeric_sorted_cache: Dict[int, np.ndarray] | None = None
         self._calibration_summary_shape: Tuple[int, int] | None = None
-        if self.oob:
-            if mode == "classification":
-                y_oob_proba = self.learner.oob_decision_function_
-                if (
-                    len(y_oob_proba.shape) == 1 or y_oob_proba.shape[1] == 1
-                ):  # Binary classification
-                    y_oob_idx = (np.ravel(y_oob_proba) > 0.5).astype(int)
-                else:  # Multiclass classification
-                    y_oob_idx = np.argmax(y_oob_proba, axis=1)
-                if safe_isinstance(y_cal, "pandas.core.arrays.categorical.Categorical"):
-                    y_oob = y_cal.categories[y_oob_idx]
-                else:
-                    classes_ = np.asarray(getattr(self.learner, "classes_", None))
-                    if classes_.ndim == 1 and classes_.size >= 2:
-                        # Map OOB class indices back through the fitted
-                        # learner's class labels instead of casting the raw
-                        # integer index to y_cal's dtype, which silently
-                        # produced wrong labels (e.g. "0"/"1" digit strings)
-                        # for non-contiguous-numeric or string class spaces.
-                        y_oob = classes_[y_oob_idx]
-                    else:
-                        y_oob = y_oob_idx.astype(np.dtype(y_cal.dtype))
-            else:
-                y_oob = self.learner.oob_prediction_
-            if len(x_cal) != len(y_oob):
-                raise DataShapeError(
-                    "The length of the out-of-bag predictions does not match the length of x_cal."
-                )
-            y_cal = y_oob
         self.x_cal = x_cal
         self.y_cal = y_cal
         if mode == "classification":
             validate_classification_calibration_targets(self.y_cal, learner=self.learner)
+        if self.oob:
+            validate_oob_calibration_predictions(
+                self.learner,
+                mode=mode,
+                n_calibration=len(self.x_cal),
+                class_values=np.unique(np.asarray(y_cal)) if mode == "classification" else None,
+            )
 
         # Initialize RNG with seed
         from ..utils import set_rng_seed  # pylint: disable=import-outside-toplevel
@@ -871,6 +868,7 @@ class CalibratedExplainer:
                     "x_cal": getattr(self, "x_cal", None),
                     "y_cal": getattr(self, "y_cal", None),
                     "mode": getattr(self, "mode", None),
+                    "oob": getattr(self, "oob", False) is True,
                     "num_features": getattr(self, "num_features", None),
                     "bins": getattr(self, "bins", None),
                     "sample_percentiles": getattr(self, "sample_percentiles", None),
@@ -1647,6 +1645,13 @@ class CalibratedExplainer:
                     "without xs/ys to rebuild on the current calibration set.",
                     details={"fast": True},
                 )
+            if self.oob:
+                raise ConfigurationError(
+                    "Appending calibration data is not supported with oob=True: out-of-bag "
+                    "predictions exist only for the learner's training rows. Calibrate afresh "
+                    "instead, or call reinitialize(learner) without xs/ys.",
+                    details={"param": "oob", "operation": "append_calibration"},
+                )
 
         from ..calibration.interval_learner import (  # pylint: disable=import-outside-toplevel
             discard_interval_calibrator,
@@ -2361,6 +2366,12 @@ class CalibratedExplainer:
             validate_difficulty_estimator,
         )
 
+        if difficulty_estimator is not None and getattr(self, "oob", False) is True:
+            raise ConfigurationError(
+                "oob=True does not support a difficulty_estimator: the difficulty of the "
+                "calibration rows would be estimated in-sample on the training rows.",
+                details={"param": "oob", "conflict": "difficulty_estimator"},
+            )
         validate_difficulty_estimator(difficulty_estimator)
         if initialize:
             self._initialized = False
@@ -3005,6 +3016,12 @@ class CalibratedExplainer:
             raise ValidationError(
                 "The confusion matrix is only available for classification tasks."
             )
+        if self.oob:
+            raise ConfigurationError(
+                "The calibrated confusion matrix is not available with oob=True: it would "
+                "score the calibration rows, which are the training rows, in-sample.",
+                details={"param": "oob", "operation": "calibrated_confusion_matrix"},
+            )
         from .calibration_metrics import (  # pylint: disable=import-outside-toplevel
             compute_calibrated_confusion_matrix,
         )
@@ -3021,8 +3038,18 @@ class CalibratedExplainer:
         array-like
             Predicted values for the calibration data. For models that expose a hat matrix,
             this returns updated predictions using that matrix; otherwise it uses the
-            predict_function on the calibration data.
+            predict_function on the calibration data. With ``oob=True`` this returns
+            the learner's out-of-bag predictions for the calibration rows instead
+            (class probabilities for classification), so the calibration rows,
+            which are the training rows, are never scored in-sample.
         """
+        if self.oob:
+            return validate_oob_calibration_predictions(
+                self.learner,
+                mode=self.mode,
+                n_calibration=len(self.x_cal),
+                class_values=self.original_class_values,
+            )
         return self.predict_function(self.x_cal)
 
     # Public alias for testing purposes (to avoid private member access in tests)

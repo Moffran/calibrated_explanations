@@ -5,6 +5,52 @@
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.1...main)
 
+### Fixed
+
+- **Out-of-bag calibration calibrated against the model instead of the
+  observed targets (#272):** **Who is affected:** only users who explicitly
+  passed `oob=True` to `calibrate()` or `CalibratedExplainer`. The default has
+  always been `oob=False`, and calibration with `oob=False` on a separate
+  calibration set is not affected and behaves exactly as before.
+
+  With `oob=True`, the explainer replaced the
+  observed calibration targets with the learner's own out-of-bag (OOB)
+  predictions: hard class decisions from `oob_decision_function_` for
+  classification, and `oob_prediction_` for regression. The calibrators then
+  scored the calibration rows, which are the training rows, with ordinary
+  in-sample predictions. Calibration therefore measured how well the model
+  agreed with itself, not with the observed outcomes. Now the observed targets
+  are kept unchanged. Venn-Abers is fitted on the OOB probabilities and the
+  observed labels. The conformal predictive system is fitted on
+  `y - oob_prediction_`, and thresholded regression derives its events from
+  the observed targets. New instances are still predicted with the full
+  fitted learner.
+
+  OOB predictions are now validated: the learner must expose them, with one
+  finite prediction per calibration row and, for classification, valid
+  probability vectors whose columns match the calibration labels. Rows that
+  were never out of bag are rejected instead of being calibrated on. The
+  combinations below would have scored the training rows in-sample, or have
+  no OOB predictions to use. They now raise `ConfigurationError` together with
+  `oob=True`: FAST explanations, a `difficulty_estimator`, a custom
+  `predict_function`, interval plugins other than `core.interval.legacy`,
+  appending calibration data with `reinitialize(learner, xs, ys)`, reject
+  policies, `calibrated_confusion_matrix()` and
+  `filter_by_target_confidence()`. `save_state()` now records `oob`, and
+  `load_state()` then requires a learner that still exposes its OOB
+  predictions. The new how-to page *Calibrate on Out-of-Bag Predictions*
+  documents the requirements and the statistical limitations: OOB calibration
+  has no exact finite-sample validity guarantee.
+
+  **Impact on earlier results:** if you never passed `oob=True`, no action is
+  needed. Otherwise, every release from v0.5.1, where `oob=True` was
+  introduced, to v1.1.1 is affected: all predictions, probabilities,
+  uncertainty intervals and explanations produced with `oob=True` may be
+  wrong. This includes stored `to_json()` payloads, plots and narratives.
+  After upgrading, calibrate again and regenerate them. Do not reuse states
+  saved with `oob=True` by an earlier release: they contain the substituted
+  targets, and loading them does not correct them.
+
 ## [v1.1.1](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.1.1) - 2026-12-02
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.0...v1.1.1)

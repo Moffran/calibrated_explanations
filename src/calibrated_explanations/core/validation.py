@@ -21,6 +21,7 @@ import numpy.typing as npt
 
 from ..utils.exceptions import (
     CalibratedError,
+    ConfigurationError,
     DataShapeError,
     ModelNotSupportedError,
     NotFittedError,
@@ -378,6 +379,144 @@ def validate_classification_calibration_targets(y: Any, *, learner: Any | None =
             )
 
 
+_OOB_PROBABILITY_TOLERANCE = 1e-6
+
+
+def validate_oob_calibration_predictions(
+    learner: Any,
+    *,
+    mode: str,
+    n_calibration: int,
+    class_values: Any | None = None,
+) -> np.ndarray:
+    """Return the learner's out-of-bag predictions for the calibration rows.
+
+    With ``oob=True`` the calibration rows must be the learner's training rows
+    in their original order, and the calibrators are fitted on the learner's
+    out-of-bag (OOB) predictions together with the *observed* calibration
+    targets. This function reads those OOB predictions and rejects any that
+    cannot be used for that purpose, so that calibration never falls back to
+    in-sample predictions.
+
+    Parameters
+    ----------
+    learner : Any
+        Fitted bagging learner. Classification requires
+        ``oob_decision_function_`` (and normally ``classes_``); regression
+        requires ``oob_prediction_``. With scikit-learn ensembles this means
+        fitting with ``oob_score=True``.
+    mode : str
+        ``"classification"`` or a regression mode.
+    n_calibration : int
+        Number of calibration rows; must equal the number of OOB rows.
+    class_values : array-like or None, optional
+        Sorted unique observed calibration labels (classification only). They
+        must equal ``learner.classes_``, which fixes the column order of the
+        OOB probabilities.
+
+    Returns
+    -------
+    numpy.ndarray
+        OOB class-probability matrix of shape ``(n_calibration, n_classes)``
+        for classification, or OOB predictions of shape ``(n_calibration,)``
+        for regression.
+
+    Raises
+    ------
+    ConfigurationError
+        If the learner does not expose OOB predictions.
+    DataShapeError
+        If the OOB predictions do not have one row per calibration row, or
+        have the wrong number of columns.
+    ValidationError
+        If OOB predictions are missing or non-finite for some rows, are not
+        valid probability vectors, or the calibration labels do not match the
+        learner's classes.
+
+    Notes
+    -----
+    Only the number of rows can be checked. That the calibration rows are the
+    training rows, in the original order, is the caller's responsibility. For
+    regression, scikit-learn reports a prediction of 0 for a training row that
+    was never out of bag (and warns at fit time); such rows cannot be detected
+    here.
+    """
+    is_classification = mode == "classification"
+    attribute = "oob_decision_function_" if is_classification else "oob_prediction_"
+    raw = getattr(learner, attribute, None)
+    if raw is None:
+        raise ConfigurationError(
+            f"oob=True requires a learner that exposes out-of-bag predictions ({attribute}); "
+            "fit a bagging ensemble with oob_score=True on the calibration rows, or calibrate "
+            "on a separate calibration set with oob=False.",
+            details={"param": "oob", "missing_attribute": attribute},
+        )
+    oob: np.ndarray = np.asarray(raw, dtype=float)
+    if not is_classification and oob.ndim == 2 and oob.shape[1] == 1:
+        oob = oob.reshape(-1)
+    expected_ndim = 2 if is_classification else 1
+    if oob.ndim != expected_ndim:
+        raise DataShapeError(
+            f"oob=True expects {attribute} with {expected_ndim} dimension(s); "
+            f"got shape {oob.shape}.",
+            details={"param": "oob", "shape": list(oob.shape)},
+        )
+    if oob.shape[0] != n_calibration:
+        raise DataShapeError(
+            f"The learner has out-of-bag predictions for {oob.shape[0]} rows, but x_cal has "
+            f"{n_calibration} rows. With oob=True, calibrate on the learner's full training set "
+            "in its original order.",
+            details={"param": "oob", "n_oob": int(oob.shape[0]), "n_calibration": n_calibration},
+        )
+    if is_classification:
+        observed = np.asarray(class_values).reshape(-1)
+        classes = getattr(learner, "classes_", None)
+        if classes is not None:
+            classes = np.asarray(classes).reshape(-1)
+            if oob.shape[1] != classes.size:
+                raise DataShapeError(
+                    f"{attribute} has {oob.shape[1]} columns but the learner has "
+                    f"{classes.size} classes.",
+                    details={"param": "oob", "n_columns": int(oob.shape[1])},
+                )
+            if observed.shape != classes.shape or not np.array_equal(observed, classes):
+                raise ValidationError(
+                    "With oob=True the calibration labels must contain exactly the learner's "
+                    "classes, since the out-of-bag probability columns follow learner.classes_.",
+                    details={
+                        "param": "y_cal",
+                        "calibration_classes": observed.tolist(),
+                        "model_classes": classes.tolist(),
+                    },
+                )
+        elif oob.shape[1] != observed.size:
+            raise DataShapeError(
+                f"{attribute} has {oob.shape[1]} columns but the calibration labels contain "
+                f"{observed.size} classes.",
+                details={"param": "oob", "n_columns": int(oob.shape[1])},
+            )
+    finite = np.isfinite(oob).all(axis=1) if is_classification else np.isfinite(oob)
+    if is_classification:
+        in_range = (oob >= -_OOB_PROBABILITY_TOLERANCE).all(axis=1) & (
+            oob <= 1 + _OOB_PROBABILITY_TOLERANCE
+        ).all(axis=1)
+        sums_to_one = np.abs(np.where(np.isfinite(oob), oob, 0.0).sum(axis=1) - 1.0) <= (
+            _OOB_PROBABILITY_TOLERANCE * oob.shape[1]
+        )
+        valid = finite & in_range & sums_to_one
+    else:
+        valid = finite
+    if not valid.all():
+        invalid_rows = np.flatnonzero(~valid)
+        raise ValidationError(
+            f"{invalid_rows.size} calibration row(s) have no valid out-of-bag prediction "
+            f"in {attribute} (for example rows that were never out of bag). Increase the "
+            "number of estimators, or calibrate on a separate calibration set with oob=False.",
+            details={"param": "oob", "invalid_rows": invalid_rows[:20].tolist()},
+        )
+    return oob
+
+
 def validate_inputs(
     x: Any,
     y: Any | None = None,
@@ -658,6 +797,7 @@ __all__ = [
     "validate_non_empty",
     "validate_inputs_matrix",
     "validate_model",
+    "validate_oob_calibration_predictions",
     "validate_sample_percentiles",
     "validate_seed_parameter",
     "validate_fast_tuning_parameters",
