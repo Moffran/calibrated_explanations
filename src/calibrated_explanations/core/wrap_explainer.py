@@ -1836,6 +1836,9 @@ class WrapCalibratedExplainer:
             "bins": bins_list,
             "x_cal": x_cal.tolist(),
             "y_cal": self._extract_original_y_cal(explainer),
+            # Out-of-bag calibration (#272): restored only with a learner that
+            # still exposes its out-of-bag predictions for these rows.
+            "oob": getattr(explainer, "oob", False) is True,
             "difficulty_estimator_required": getattr(explainer, "difficulty_estimator", None)
             is not None,
             "preprocessor_metadata": self._serialise_preprocessor_value(
@@ -2410,6 +2413,7 @@ class WrapCalibratedExplainer:
             "class_labels": cls._coerce_int_keys(calibration_state.get("class_labels")),
             "bins": bins,
             "difficulty_estimator": difficulty_estimator,
+            "oob": True if calibration_state.get("oob") else None,
             "preprocessor_metadata": calibration_state.get("preprocessor_metadata"),
             "plugin_overrides": calibration_state.get("plugin_overrides"),
             "fast": calibration_state.get("fast"),

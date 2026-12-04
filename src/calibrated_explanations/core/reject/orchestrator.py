@@ -1521,6 +1521,12 @@ class RejectOrchestrator:
             with ``ncf='ensured'``.
         """
         validated_w = validate_reject_w(w)
+        if calibration_set is None and getattr(self.explainer, "oob", False) is True:
+            raise ConfigurationError(
+                "Reject policies are not supported with oob=True: the reject learner would "
+                "score the calibration rows, which are the training rows, in-sample.",
+                details={"param": "oob", "operation": "reject_learner"},
+            )
         bins_cal = self.explainer.bins if calibration_set is None else None
         if calibration_set is None:
             x_cal, y_cal = self.explainer.x_cal, self.explainer.y_cal

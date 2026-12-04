@@ -9,6 +9,7 @@ integrate_with_pipelines
 configure_telemetry
 configure_runtime
 conditional_calibration
+out_of_bag_calibration
 safe-defaults
 export_explanations
 to_narrative

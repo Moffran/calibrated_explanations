@@ -47,61 +47,68 @@ from calibrated_explanations.explanations import CalibratedExplanations
 from tests.helpers.explainer_utils import make_mock_explainer
 
 
-def test_oob_predictions_binary(monkeypatch: pytest.MonkeyPatch) -> None:
+# Out-of-bag calibration (issue #272). Numerical correctness against reference
+# calibrators lives in tests/integration/core/test_oob_calibration.py; these
+# unit tests cover target preservation and OOB input validation.
+
+
+def test_should_keep_observed_labels_and_score_with_oob_probabilities_when_oob(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Row 0 is observed "True" although its OOB argmax is "False": the observed
+    # label must be kept, not replaced by the model's OOB decision.
+    oob = np.array([[0.8, 0.2], [0.2, 0.8], [0.9, 0.1]])
+    learner = DummyLearner(oob_decision_function=oob)
+    learner.classes_ = np.array(["False", "True"])
+    x_cal = np.arange(3).reshape(-1, 1)
+    y_cal = np.array(["True", "True", "False"])
+
+    explainer = make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
+
+    assert np.array_equal(explainer.y_cal, np.array([1, 1, 0]))
+    assert explainer.class_labels == {0: "False", 1: "True"}
+    np.testing.assert_array_equal(explainer.predict_calibration(), oob)
+
+
+def test_should_reject_oob_when_decision_function_is_one_dimensional(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     learner = DummyLearner(oob_decision_function=np.array([0.2, 0.7, 0.8]))
     x_cal = np.arange(3).reshape(-1, 1)
     y_cal = np.array([0, 1, 0])
-    explainer = make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
 
-    assert np.array_equal(explainer.y_cal, np.array([0, 1, 1]))
+    with pytest.raises(DataShapeError, match="oob_decision_function_"):
+        make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
 
 
-def test_oob_predictions_binary_string_labels_use_learner_classes(
+def test_should_reject_oob_when_calibration_labels_miss_a_learner_class(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """OOB label recovery must map recovered class indices through
-    ``learner.classes_`` rather than casting the raw integer index straight
-    to ``y_cal``'s dtype. Casting previously turned string labels such as
-    "False"/"True" into digit strings ("0"/"1") that do not exist in the
-    calibration data, which the calibration-target subset validation now
-    correctly rejects."""
-    learner = DummyLearner(oob_decision_function=np.array([[0.8, 0.2], [0.2, 0.8], [0.9, 0.1]]))
-    learner.classes_ = np.array(["False", "True"])
-    x_cal = np.arange(3).reshape(-1, 1)
-    y_cal = np.array(["False", "True", "False"])
-    explainer = make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
-
-    assert np.array_equal(explainer.y_cal, np.array([0, 1, 0]))
-    assert explainer.class_labels == {0: "False", 1: "True"}
-
-
-def test_oob_predictions_multiclass_categorical(monkeypatch: pytest.MonkeyPatch) -> None:
-    import pandas.core.arrays.categorical  # noqa: F401  ensure module is available
-
-    calls: list[str] = []
-
-    def fake_safe_isinstance(_obj: Any, name: str) -> bool:
-        calls.append(name)
-        return name == "pandas.core.arrays.categorical.Categorical"
-
-    monkeypatch.setattr(
-        "calibrated_explanations.core.calibrated_explainer.safe_isinstance",
-        fake_safe_isinstance,
-    )
-
+    # The OOB probability columns follow learner.classes_; without every class
+    # among the calibration labels the columns cannot be aligned with them.
     learner = DummyLearner(
-        oob_decision_function=np.array([[0.1, 0.2, 0.7], [0.6, 0.2, 0.2], [0.2, 0.5, 0.3]])
+        oob_decision_function=np.array([[0.1, 0.2, 0.7], [0.6, 0.2, 0.2], [0.2, 0.5, 0.3]]),
+        num_classes=3,
     )
-    # Ensure predict_proba returns 3 columns for multiclass OOB test
-    learner.predict_proba = lambda x: np.full((len(x), 3), 0.33)
+    learner.classes_ = np.array(["bird", "cat", "dog"])
     x_cal = np.arange(3).reshape(-1, 1)
-    y_cal = pd.Categorical(["cat", "dog", "bird"])
-    explainer = make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
+    y_cal = pd.Categorical(["cat", "dog", "cat"])
 
-    assert "pandas.core.arrays.categorical.Categorical" in calls
-    assert explainer.label_map == {"bird": 0, "cat": 1, "dog": 2}
-    assert explainer.class_labels == {0: "bird", 1: "cat", 2: "dog"}
-    assert np.array_equal(explainer.y_cal, np.array([2, 0, 1]))
+    with pytest.raises(ValidationError, match="learner's classes"):
+        make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
+
+
+def test_should_reject_oob_when_probabilities_are_missing_for_a_row(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    learner = DummyLearner(
+        oob_decision_function=np.array([[0.8, 0.2], [np.nan, np.nan], [0.9, 0.1]])
+    )
+    x_cal = np.arange(3).reshape(-1, 1)
+    y_cal = np.array([0, 1, 0])
+
+    with pytest.raises(ValidationError, match="out-of-bag"):
+        make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
 
 
 def test_oob_predictions_regression_length_mismatch(monkeypatch: pytest.MonkeyPatch) -> None:

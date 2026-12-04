@@ -271,7 +271,8 @@ def worker_init_from_explainer_spec(serialized_spec: dict) -> None:
         x_cal = spec.get("x_cal")
         y_cal = spec.get("y_cal")
         mode = spec.get("mode", "classification")
-        kwargs = {}
+        # Rebuilding without oob would silently calibrate in-sample (#272).
+        kwargs = {"oob": True} if spec.get("oob") else {}
         # Construct a CalibratedExplainer instance in the worker. This may be
         # more expensive but keeps worker tasks minimal and avoids shipping
         # the entire explainer object from the parent process.
