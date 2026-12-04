@@ -38,42 +38,42 @@
       },
       {
         "file": "core/calibrated_explainer.py",
-        "line": 244,
+        "line": 245,
         "context": "_warn_guarded_ignores_explain_controls",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/calibrated_explainer.py",
-        "line": 423,
+        "line": 420,
         "context": "CalibratedExplainer.__init__",
         "message_snippet": "condition_source not provided; defaulting to 'prediction' in v0.10.3. Pass condition_source='observed' to retain previous behaviour.",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/calibrated_explainer.py",
-        "line": 642,
+        "line": 639,
         "context": "CalibratedExplainer.__deepcopy__",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/calibrated_explainer.py",
-        "line": 1897,
+        "line": 1902,
         "context": "CalibratedExplainer.explain_factual",
         "message_snippet": "_use_plugin has no effect on guarded explanation methods",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/calibrated_explainer.py",
-        "line": 2053,
+        "line": 2058,
         "context": "CalibratedExplainer.explore_alternatives",
         "message_snippet": "_use_plugin has no effect on guarded explanation methods",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/calibrated_explainer.py",
-        "line": 2723,
+        "line": 2734,
         "context": "CalibratedExplainer.predict",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
@@ -241,28 +241,28 @@
       },
       {
         "file": "core/prediction/orchestrator.py",
-        "line": 354,
+        "line": 358,
         "context": "PredictionOrchestrator._validate_prediction_result",
         "message_snippet": "Prediction interval invariant violated: low > high. This indicates an issue with the underlying estimator.",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/prediction/orchestrator.py",
-        "line": 366,
+        "line": 370,
         "context": "PredictionOrchestrator._validate_prediction_result",
         "message_snippet": "Prediction invariant violated: predict not in [low, high]. This may indicate poor calibration or inconsistent point predictions.",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/prediction/orchestrator.py",
-        "line": 553,
+        "line": 557,
         "context": "PredictionOrchestrator.predict_impl",
         "message_snippet": "crepes produced an unexpected result (likely too-small calibration set); returning zeros as a degraded fallback.",
         "category": "FALLBACK_VISIBLE"
       },
       {
         "file": "core/prediction/orchestrator.py",
-        "line": 588,
+        "line": 592,
         "context": "PredictionOrchestrator.predict_impl",
         "message_snippet": "crepes produced an unexpected result while computing probabilities; returning zeros as a degraded fallback.",
         "category": "FALLBACK_VISIBLE"
@@ -297,56 +297,56 @@
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 1555,
+        "line": 1561,
         "context": "RejectOrchestrator.initialize_reject_learner",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 1710,
+        "line": 1716,
         "context": "RejectOrchestrator._compute_prediction_set",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 1753,
+        "line": 1759,
         "context": "RejectOrchestrator._compute_prediction_set",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 1775,
+        "line": 1781,
         "context": "RejectOrchestrator._compute_prediction_set",
         "message_snippet": "Reject prediction fallback engaged: predict_set returned unexpected shape; using per-instance calls.",
         "category": "FALLBACK_VISIBLE"
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 1977,
+        "line": 1983,
         "context": "RejectOrchestrator.predict_reject_breakdown",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 2355,
+        "line": 2361,
         "context": "RejectOrchestrator._builtin_strategy",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 2478,
+        "line": 2484,
         "context": "RejectOrchestrator._builtin_strategy",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "core/reject/orchestrator.py",
-        "line": 2528,
+        "line": 2534,
         "context": "RejectOrchestrator._builtin_strategy",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
@@ -521,42 +521,42 @@
       },
       {
         "file": "explanations/explanations.py",
-        "line": 2162,
+        "line": 2168,
         "context": "FrozenCalibratedExplainer.__init__",
         "message_snippet": "",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanations.py",
-        "line": 3032,
+        "line": 3038,
         "context": "MultiClassCalibratedExplanations.plot",
         "message_snippet": "No explanations found",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanations.py",
-        "line": 3064,
+        "line": 3070,
         "context": "MultiClassCalibratedExplanations.plot_alternative",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanations.py",
-        "line": 3115,
+        "line": 3121,
         "context": "MultiClassCalibratedExplanations.plot_alternative",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanations.py",
-        "line": 3139,
+        "line": 3145,
         "context": "MultiClassCalibratedExplanations.plot_alternative",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
       },
       {
         "file": "explanations/explanations.py",
-        "line": 3291,
+        "line": 3297,
         "context": "MultiClassCalibratedExplanations.plot_factual",
         "message_snippet": "<f-string>",
         "category": "USER_CONTRACT"
