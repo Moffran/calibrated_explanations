@@ -220,6 +220,15 @@ Use task-proportional validation. `quick` and `pr` contain the read-only
 instruction-index check. Add a new standalone CI workflow only when the existing
 inventory demonstrably cannot support the gate (ADR-035).
 
+Every profile, including `release-preflight`, selects its static checks from
+one shared catalog in `scripts/local_checks.py` (`_static_steps`), ordered
+fail-fast: cheap lint, format, marker-hygiene and policy checks first, then the
+remaining governance gates, then Mypy and pydocstyle, then tests and
+coverage-dependent reports. Add a new check at the position its measured cost
+and its dependencies require, not at the end. Each run prints per-check
+durations, the failed check and the total time, and fails if a source file
+changes while the checks run.
+
 ---
 
 ## 8. Python commands

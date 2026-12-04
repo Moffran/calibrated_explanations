@@ -738,6 +738,26 @@ def test_should_pass_release_finalize_when_committed_content_matches_snapshot(
     assert rc == 0
 
 
+def test_should_pass_release_finalize_when_first_status_line_lost_its_leading_space(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    """A trimmed first porcelain line (`" M x"` -> `"M x"`) must still name the right file."""
+    plan_path = run_green_preflight(monkeypatch, tmp_path)
+    rewrite_report(worktree_changed_files={"CHANGELOG.md": "same-hash"})
+    monkeypatch.setattr(local_checks, "_current_git_status_porcelain", lambda: "M CHANGELOG.md")
+    monkeypatch.setattr(
+        local_checks,
+        "_git_text",
+        lambda *args: " M CHANGELOG.md".strip() if args[:1] == ("status",) else None,
+    )
+    monkeypatch.setattr(local_checks, "_file_content_hash", lambda path: "same-hash")
+
+    rc = local_checks.run_release_finalize(plan_path=plan_path)
+
+    assert rc == 0
+
+
 def test_should_fail_release_finalize_when_recorded_file_content_diverges(
     monkeypatch,
     tmp_path: Path,

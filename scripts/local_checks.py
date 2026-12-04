@@ -712,11 +712,13 @@ def _is_network_fetch_failure(stderr: str) -> bool:
 
 
 def _pytest_supports_no_cov() -> bool:
-    """Return True if pytest supports the --no-cov option."""
-    result = subprocess.run(
-        [sys.executable, "-m", "pytest", "--help"], check=False, capture_output=True, text=True
-    )
-    return "--no-cov" in (result.stdout or "")
+    """Return True if pytest supports the --no-cov option.
+
+    ``--no-cov`` is registered only by the pytest-cov plugin, so checking that
+    the plugin is importable is equivalent to probing ``pytest --help``, which
+    costs several seconds per call before the first check can start.
+    """
+    return importlib.util.find_spec("pytest_cov") is not None
 
 
 def _changed_python_targets() -> list[str]:
@@ -804,46 +806,402 @@ def _all_non_viz_pytest_command() -> list[str]:
 def _quick_steps(mypy_targets: list[str], lint_targets: list[str]) -> list[Step]:
     """Return the inner-loop verification steps: fast static checks, then fast unit tests."""
     return [
-        *_static_quick_steps(mypy_targets, lint_targets),
+        *_static_steps(mypy_targets, lint_targets, profile="quick"),
         Step("Unit tests (fast/no viz/no slow/no cov)", _quick_pytest_command()),
     ]
 
 
-def _static_quick_steps(mypy_targets: list[str], lint_targets: list[str]) -> list[Step]:
-    """Return the cheap static checks shared by every profile (no test execution)."""
-    steps: list[Step] = []
-    if lint_targets:
-        steps.extend(
-            [
-                Step("Ruff check", _ruff_check_command(*lint_targets)),
-                Step("Ruff format check", _ruff_format_check_command(*lint_targets)),
-            ]
-        )
-    if mypy_targets:
-        steps.append(
+# pre-commit hooks whose command is identical to a direct static check run in
+# the same environment (same interpreter, same script, same arguments), so
+# running the hook again adds no verification. The ruff hooks are *not* listed:
+# pre-commit pins its own ruff version (also used by pre-commit.ci), which can
+# lint and format differently from the environment's ruff used by the direct
+# checks. The other hooks (bandit, codespell, whitespace/EOF/line-ending
+# fixers, large files) have no direct counterpart.
+PRE_COMMIT_DUPLICATE_HOOKS = (
+    "ci-policy-full-inventory",
+    "instruction-index-check",
+    "skills-check",
+)
+
+
+def _pre_commit_step() -> Step:
+    """Return the pre-commit step that runs only hooks without a direct check.
+
+    The fixer hooks fail when they modify a file, so a mutation stops the run
+    instead of silently invalidating checks that already passed.
+    """
+    return Step(
+        "Pre-commit (hooks without a direct check)",
+        ["pre-commit", "run", "--all-files"],
+        env=(("SKIP", ",".join(PRE_COMMIT_DUPLICATE_HOOKS)),),
+    )
+
+
+_QUICK = frozenset({"quick", "pr", "release"})
+_PR = frozenset({"pr", "release"})
+_PR_ONLY = frozenset({"pr"})
+_RELEASE_ONLY = frozenset({"release"})
+
+
+def _static_steps(mypy_targets: list[str], lint_targets: list[str], *, profile: str) -> list[Step]:
+    """Return the shared static checks selected by ``profile``, in fail-fast order.
+
+    Every profile selects from this one ordered catalog, so a check runs at
+    the same relative position in ``quick``, ``task``, ``pr``, ``full``,
+    ``local-checks-release`` and ``release-preflight`` (#274). The order
+    follows measured cost and real dependencies:
+
+    1. cheap lint, format, marker-hygiene and policy checks (< 1 s each);
+    2. the remaining governance and quality gates, cheapest first; the
+       capability-evidence refresh (release only) precedes the two checks
+       that read the evidence it writes;
+    3. the generated-report local-path guard, after every report-writing
+       static check (release runs it last instead);
+    4. expensive static analysis: Mypy, then pydocstyle.
+
+    ``profile`` is ``"quick"`` (also ``task``), ``"pr"`` (also ``full``) or
+    ``"release"``. ``quick`` lints the changed ``lint_targets``; the other
+    profiles lint the whole repository.
+    """
+    repository_wide = profile != "quick"
+    if repository_wide:
+        lint = [
+            Step(
+                "Ruff check (full repository)",
+                _python_cmd("-m", "ruff", "check", "--extend-exclude", "*.ipynb,*.md", "."),
+            ),
+            Step(
+                "Ruff format check (full repository)",
+                _python_cmd(
+                    "-m", "ruff", "format", "--check", "--extend-exclude", "*.ipynb,*.md", "."
+                ),
+            ),
+        ]
+    elif lint_targets:
+        lint = [
+            Step("Ruff check", _ruff_check_command(*lint_targets)),
+            Step("Ruff format check", _ruff_format_check_command(*lint_targets)),
+        ]
+    else:
+        lint = []
+    mypy = (
+        [
             Step(
                 "Mypy (Phase 1B scope)",
                 _python_cmd("-m", "mypy", *mypy_targets, "--config-file", "pyproject.toml"),
             )
-        )
-    steps.extend(
-        [
-            Step("ADR-001 boundary check", _python_cmd("scripts/quality/check_import_graph.py")),
+        ]
+        if mypy_targets
+        else []
+    )
+    src_root = "src/calibrated_explanations"
+    catalog: list[tuple[frozenset[str], Step]] = [
+        # 1. Cheap lint, format, marker hygiene and policy checks.
+        *((_QUICK, step) for step in lint),
+        (
+            _PR,
+            Step(
+                "Ruff naming enforcement (STD-001)",
+                _python_cmd("-m", "ruff", "check", "--select", "N"),
+            ),
+        ),
+        (
+            _QUICK,
+            Step(
+                "ADR-030 marker hygiene",
+                _python_cmd(
+                    "scripts/quality/check_marker_hygiene.py",
+                    "--check",
+                    "--report",
+                    "reports/marker-hygiene/marker_hygiene_report.json",
+                    "--baseline",
+                    ".github/marker-hygiene-baseline.json",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "CI policy (full inventory)",
+                _python_cmd("scripts/quality/validate_ci_policy.py", "--full-inventory"),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "evaluation/ freeze guard (tracked files)",
+                _python_cmd(
+                    "-c",
+                    (
+                        "import subprocess, sys; "
+                        "out = subprocess.run(['git', 'ls-files', 'evaluation'], "
+                        "capture_output=True, text=True, check=True).stdout; "
+                        "bad = [line for line in out.splitlines() "
+                        "if line and not line.endswith('README.md')]; "
+                        "print('\\n'.join(bad)); sys.exit(1 if bad else 0)"
+                    ),
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Deprecation ledger gate (ADR-011)",
+                _python_cmd("scripts/local_checks.py", "--deprecation-ledger"),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Agent instruction consistency",
+                _python_cmd("scripts/quality/check_agent_instruction_consistency.py"),
+            ),
+        ),
+        # 2. Remaining governance and quality gates, cheapest first.
+        (
+            _PR,
+            Step(
+                "Docstring coverage",
+                _python_cmd("scripts/quality/check_docstring_coverage.py", "--fail-under", "94.0"),
+            ),
+        ),
+        (
+            _QUICK,
             Step(
                 "ADR-002 compliance check",
                 _python_cmd("scripts/quality/check_adr002_compliance.py"),
             ),
+        ),
+        (
+            _PR,
+            Step(
+                "Parameter naming CI guard (removed aliases)",
+                _python_cmd(
+                    "scripts/quality/check_parameter_naming.py", "--root", src_root, "--check"
+                ),
+            ),
+        ),
+        (
+            _RELEASE_ONLY,
+            Step(
+                "Notebook audit",
+                _python_cmd(
+                    "scripts/quality/audit_notebook_api.py",
+                    "notebooks",
+                    "--json",
+                    "artifacts/notebook_audit.json",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Release-profile meta-test guard",
+                _python_cmd(
+                    "scripts/quality/check_no_release_profile_meta_tests.py",
+                    "--report",
+                    "reports/quality/meta_test_guard.json",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "STD-005 logger domain enforcement",
+                _python_cmd(
+                    "scripts/quality/check_logging_domains.py",
+                    "--root",
+                    src_root,
+                    "--report",
+                    "reports/quality/logging_domain_report.json",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "ADR-030 test-helper export guard",
+                _python_cmd(
+                    "scripts/quality/check_no_test_helper_exports.py",
+                    "--root",
+                    src_root,
+                    "--report",
+                    "reports/anti-pattern-analysis/test_helper_wrapper_report.json",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "ADR-006 trust-mutation primitive guard",
+                _python_cmd(
+                    "scripts/quality/check_trust_mutation_primitive.py",
+                    "--root",
+                    src_root,
+                    "--report",
+                    "reports/trust_mutation_inventory.json",
+                    "--check",
+                ),
+            ),
+        ),
+        (
+            _QUICK,
+            Step("ADR-001 boundary check", _python_cmd("scripts/quality/check_import_graph.py")),
+        ),
+        (
+            _PR,
+            Step(
+                "STD-001 nomenclature enforcement",
+                _python_cmd(
+                    "scripts/quality/check_std001_nomenclature.py",
+                    "--root",
+                    src_root,
+                    "--report",
+                    "reports/nomenclature_violation_inventory.json",
+                    "--check",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "ADR-034 ConfigManager usage guard",
+                _python_cmd(
+                    "scripts/quality/check_config_manager_usage.py",
+                    "--root",
+                    src_root,
+                    "--scope",
+                    "runtime",
+                    "--report",
+                    "reports/quality/config_manager_usage_report.json",
+                    "--check",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Private-member scan",
+                _python_cmd(
+                    "scripts/anti-pattern-analysis/scan_private_usage.py", "tests", "--check"
+                ),
+            ),
+        ),
+        (
+            _QUICK,
             Step(
                 "Instruction index consistency",
                 _python_cmd("scripts/quality/sync_instruction_indexes.py", "--check"),
             ),
+        ),
+        (
+            _QUICK,
             Step(
                 "Skill package consistency",
                 _python_cmd("scripts/quality/sync_skill_packages.py", "--check"),
             ),
-        ]
-    )
-    return steps
+        ),
+        (
+            _PR,
+            Step(
+                "ADR-030 anti-pattern detector",
+                _python_cmd(
+                    "scripts/anti-pattern-analysis/detect_test_anti_patterns.py",
+                    "--tests-dir",
+                    "tests",
+                    "--check",
+                    "--output",
+                    "reports/anti-pattern-analysis/test_anti_pattern_report.csv",
+                    "--report",
+                    "reports/anti-pattern-analysis/test_quality_report.json",
+                    "--baseline",
+                    ".github/test-quality-baseline.json",
+                ),
+            ),
+        ),
+        (
+            _RELEASE_ONLY,
+            Step(
+                "Warning policy",
+                _python_cmd(
+                    "scripts/quality/check_warning_policy.py",
+                    "--check",
+                    "--report",
+                    "reports/quality/warning_policy.json",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Notebook naming lint (STD-002 notebooks)",
+                _python_cmd("-m", "nbqa", "ruff", "notebooks", "--select", "N"),
+            ),
+        ),
+        # Writes reports/verification/, which the next two checks read.
+        (
+            _RELEASE_ONLY,
+            Step(
+                "Capability evidence refresh",
+                _python_cmd("scripts/generate_tif_evidence.py", "--check-current"),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Capability-chain validator",
+                _python_cmd("scripts/quality/validate_capability_chain.py", "--check"),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Raw evidence structural validation",
+                _python_cmd("scripts/generate_tif_evidence.py", "--validate-existing"),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Class-surface allowlist gate",
+                _python_cmd(
+                    "scripts/quality/check_class_surface_allowlist.py",
+                    "--check",
+                    "--report",
+                    "reports/quality/class_surface_allowlist_report.json",
+                ),
+            ),
+        ),
+        (
+            _PR,
+            Step(
+                "Forbidden doc-pattern gates",
+                _python_cmd("scripts/quality/check_forbidden_doc_patterns.py", "--all-checks"),
+            ),
+        ),
+        # 3. Reads the reports written above; release runs it as its last check.
+        (
+            _PR_ONLY,
+            Step(
+                "Generated report local-path guard",
+                _python_cmd(
+                    "scripts/quality/check_no_local_paths_in_reports.py",
+                    "--check",
+                    "--report",
+                    "reports/quality/no_local_paths_report.json",
+                ),
+            ),
+        ),
+        # 4. Expensive static analysis.
+        *((_QUICK, step) for step in mypy),
+        (
+            _PR,
+            Step("pydocstyle (STD-002 baseline)", _python_cmd("-m", "pydocstyle", "src", "tests")),
+        ),
+    ]
+    selected = "pr" if profile == "full" else profile
+    return [step for profiles, step in catalog if selected in profiles]
 
 
 def _pr_steps(
@@ -856,194 +1214,11 @@ def _pr_steps(
     non-viz suite subsumes the quick profile's fast unit-test subset, so that
     subset is not run a second time.
     """
-    steps = [*_static_quick_steps(mypy_targets, lint_targets), *_static_pr_steps()]
+    steps = _static_steps(mypy_targets, lint_targets, profile="pr")
     if pre_commit_available:
-        steps.append(Step("Pre-commit", ["pre-commit", "run", "--all-files"]))
+        steps.append(_pre_commit_step())
     steps.append(Step("All non-viz tests (no coverage)", _all_non_viz_pytest_command()))
     return steps
-
-
-def _static_pr_steps() -> list[Step]:
-    """Return the PR-scope static governance gates (no test execution, no pre-commit)."""
-    return [
-        Step(
-            "CI policy (full inventory)",
-            _python_cmd("scripts/quality/validate_ci_policy.py", "--full-inventory"),
-        ),
-        Step(
-            "Ruff naming enforcement (STD-001)",
-            _python_cmd("-m", "ruff", "check", "--select", "N"),
-        ),
-        Step(
-            "Notebook naming lint (STD-002 notebooks)",
-            _python_cmd("-m", "nbqa", "ruff", "notebooks", "--select", "N"),
-        ),
-        Step(
-            "pydocstyle (STD-002 baseline)",
-            _python_cmd("-m", "pydocstyle", "src", "tests"),
-        ),
-        Step(
-            "Agent instruction consistency",
-            _python_cmd("scripts/quality/check_agent_instruction_consistency.py"),
-        ),
-        Step(
-            "Deprecation ledger gate (ADR-011)",
-            _python_cmd("scripts/local_checks.py", "--deprecation-ledger"),
-        ),
-        Step(
-            "evaluation/ freeze guard (tracked files)",
-            _python_cmd(
-                "-c",
-                (
-                    "import subprocess, sys; "
-                    "out = subprocess.run(['git', 'ls-files', 'evaluation'], "
-                    "capture_output=True, text=True, check=True).stdout; "
-                    "bad = [line for line in out.splitlines() "
-                    "if line and not line.endswith('README.md')]; "
-                    "print('\\n'.join(bad)); sys.exit(1 if bad else 0)"
-                ),
-            ),
-        ),
-        Step(
-            "Docstring coverage",
-            _python_cmd("scripts/quality/check_docstring_coverage.py", "--fail-under", "94.0"),
-        ),
-        Step(
-            "STD-005 logger domain enforcement",
-            _python_cmd(
-                "scripts/quality/check_logging_domains.py",
-                "--root",
-                "src/calibrated_explanations",
-                "--report",
-                "reports/quality/logging_domain_report.json",
-            ),
-        ),
-        Step(
-            "STD-001 nomenclature enforcement",
-            _python_cmd(
-                "scripts/quality/check_std001_nomenclature.py",
-                "--root",
-                "src/calibrated_explanations",
-                "--report",
-                "reports/nomenclature_violation_inventory.json",
-                "--check",
-            ),
-        ),
-        Step(
-            "Parameter naming CI guard (removed aliases)",
-            _python_cmd(
-                "scripts/quality/check_parameter_naming.py",
-                "--root",
-                "src/calibrated_explanations",
-                "--check",
-            ),
-        ),
-        Step(
-            "Capability-chain validator",
-            _python_cmd("scripts/quality/validate_capability_chain.py", "--check"),
-        ),
-        Step(
-            "Raw evidence structural validation",
-            _python_cmd("scripts/generate_tif_evidence.py", "--validate-existing"),
-        ),
-        Step(
-            "Private-member scan",
-            _python_cmd("scripts/anti-pattern-analysis/scan_private_usage.py", "tests", "--check"),
-        ),
-        Step(
-            "ADR-030 anti-pattern detector",
-            _python_cmd(
-                "scripts/anti-pattern-analysis/detect_test_anti_patterns.py",
-                "--tests-dir",
-                "tests",
-                "--check",
-                "--output",
-                "reports/anti-pattern-analysis/test_anti_pattern_report.csv",
-                "--report",
-                "reports/anti-pattern-analysis/test_quality_report.json",
-                "--baseline",
-                ".github/test-quality-baseline.json",
-            ),
-        ),
-        Step(
-            "ADR-030 test-helper export guard",
-            _python_cmd(
-                "scripts/quality/check_no_test_helper_exports.py",
-                "--root",
-                "src/calibrated_explanations",
-                "--report",
-                "reports/anti-pattern-analysis/test_helper_wrapper_report.json",
-            ),
-        ),
-        Step(
-            "Class-surface allowlist gate",
-            _python_cmd(
-                "scripts/quality/check_class_surface_allowlist.py",
-                "--check",
-                "--report",
-                "reports/quality/class_surface_allowlist_report.json",
-            ),
-        ),
-        Step(
-            "ADR-006 trust-mutation primitive guard",
-            _python_cmd(
-                "scripts/quality/check_trust_mutation_primitive.py",
-                "--root",
-                "src/calibrated_explanations",
-                "--report",
-                "reports/trust_mutation_inventory.json",
-                "--check",
-            ),
-        ),
-        Step(
-            "ADR-034 ConfigManager usage guard",
-            _python_cmd(
-                "scripts/quality/check_config_manager_usage.py",
-                "--root",
-                "src/calibrated_explanations",
-                "--scope",
-                "runtime",
-                "--report",
-                "reports/quality/config_manager_usage_report.json",
-                "--check",
-            ),
-        ),
-        Step(
-            "ADR-030 marker hygiene",
-            _python_cmd(
-                "scripts/quality/check_marker_hygiene.py",
-                "--check",
-                "--report",
-                "reports/marker-hygiene/marker_hygiene_report.json",
-                "--baseline",
-                ".github/marker-hygiene-baseline.json",
-            ),
-        ),
-        Step(
-            "Generated report local-path guard",
-            _python_cmd(
-                "scripts/quality/check_no_local_paths_in_reports.py",
-                "--check",
-                "--report",
-                "reports/quality/no_local_paths_report.json",
-            ),
-        ),
-        Step(
-            "Forbidden doc-pattern gates",
-            _python_cmd(
-                "scripts/quality/check_forbidden_doc_patterns.py",
-                "--all-checks",
-            ),
-        ),
-        Step(
-            "Release-profile meta-test guard",
-            _python_cmd(
-                "scripts/quality/check_no_release_profile_meta_tests.py",
-                "--report",
-                "reports/quality/meta_test_guard.json",
-            ),
-        ),
-    ]
 
 
 def _full_steps(
@@ -1056,9 +1231,9 @@ def _full_steps(
     contexts. The over-testing and redundant-test analyses read that same
     coverage data file instead of re-running the suite.
     """
-    steps = [*_static_quick_steps(mypy_targets, lint_targets), *_static_pr_steps()]
+    steps = _static_steps(mypy_targets, lint_targets, profile="full")
     if pre_commit_available:
-        steps.append(Step("Pre-commit", ["pre-commit", "run", "--all-files"]))
+        steps.append(_pre_commit_step())
     steps.extend(
         [
             Step(
@@ -1220,17 +1395,6 @@ NOTEBOOK_CELL_TIMEOUT_SECONDS = 600
 NOTEBOOK_TIMEOUT_SECONDS = 3600
 SLOW_NOTEBOOK_CELL_TIMEOUT_SECONDS = 5400
 SLOW_NOTEBOOK_TIMEOUT_SECONDS = 7200
-# pre-commit hooks that duplicate a direct release check (ruff/ruff-naming,
-# ruff-format, CI policy, instruction indexes, skill packages). The remaining
-# hooks (bandit, codespell, whitespace/EOF/line-ending fixers, large files)
-# carry unique coverage and still run.
-PRE_COMMIT_DUPLICATE_HOOKS = (
-    "ruff",
-    "ruff-format",
-    "ci-policy-full-inventory",
-    "instruction-index-check",
-    "skills-check",
-)
 
 
 @dataclass(frozen=True)
@@ -1624,6 +1788,7 @@ def _release_notebook_checks(*, inplace: bool) -> list[ReleaseCheck]:
 
 
 _STATIC_SCOPE_OVERRIDES: dict[str, InputScope] = {
+    "Capability evidence refresh": InputScope(exclude=("notebooks/",), git_head=True),
     "Capability-chain validator": SCOPE_ALL_WITH_EVIDENCE,
     "Raw evidence structural validation": SCOPE_ALL_WITH_EVIDENCE,
 }
@@ -1679,64 +1844,12 @@ def _release_checks(
         ),
     )
 
-    add(
-        PHASE_STATIC,
-        Step(
-            "Capability evidence refresh",
-            _python_cmd("scripts/generate_tif_evidence.py", "--check-current"),
-        ),
-        scope=InputScope(exclude=("notebooks/",), git_head=True),
-    )
-    for step in (
-        Step(
-            "Ruff check (full repository)",
-            _python_cmd("-m", "ruff", "check", "--extend-exclude", "*.ipynb,*.md", "."),
-        ),
-        Step(
-            "Ruff format check (full repository)",
-            _python_cmd("-m", "ruff", "format", "--check", "--extend-exclude", "*.ipynb,*.md", "."),
-        ),
-        *_static_quick_steps(_mypy_targets(), []),
-        *_static_pr_steps(),
-    ):
-        if step.name == "Generated report local-path guard":
-            continue  # runs last, after every report-writing check
+    for step in _static_steps(_mypy_targets(), [], profile="release"):
         add(PHASE_STATIC, step, scope=_STATIC_SCOPE_OVERRIDES.get(step.name, SCOPE_ALL))
     if pre_commit_available:
-        add(
-            PHASE_STATIC,
-            Step(
-                "Pre-commit (hooks without a direct check)",
-                ["pre-commit", "run", "--all-files"],
-                env=(("SKIP", ",".join(PRE_COMMIT_DUPLICATE_HOOKS)),),
-            ),
-        )
+        add(PHASE_STATIC, _pre_commit_step())
     else:
         print("WARNING: pre-commit not found; skipping the pre-commit-only hooks.")
-    add(
-        PHASE_STATIC,
-        Step(
-            "Notebook audit",
-            _python_cmd(
-                "scripts/quality/audit_notebook_api.py",
-                "notebooks",
-                "--json",
-                "artifacts/notebook_audit.json",
-            ),
-        ),
-    )
-    add(
-        PHASE_STATIC,
-        Step(
-            "Warning policy",
-            _python_cmd(
-                "scripts/quality/check_warning_policy.py",
-                "--check",
-                "--report",
-                "reports/quality/warning_policy.json",
-            ),
-        ),
-    )
     add(
         PHASE_STATIC,
         Step("Dependency audit", _dependency_audit_command()),
@@ -2145,13 +2258,14 @@ def _parse_git_status_paths(status_text: str) -> set[str]:
 
     Rename entries (``old -> new``) resolve to the new path. The
     release-preflight report's own path is dropped (see
-    ``_FINGERPRINT_EXCLUDED_PATHS``).
+    ``_FINGERPRINT_EXCLUDED_PATHS``). The status code is split off at the
+    first space rather than by position, because ``_git_text`` trims the
+    output and so removes the leading space of a first ``" M path"`` line.
     """
     paths: set[str] = set()
     for line in status_text.splitlines():
-        if len(line) < 4:
-            continue
-        raw_path = line[3:].strip()
+        _status, _, raw_path = line.lstrip().partition(" ")
+        raw_path = raw_path.strip()
         if " -> " in raw_path:
             raw_path = raw_path.split(" -> ", 1)[1]
         raw_path = raw_path.strip('"')
@@ -2175,6 +2289,19 @@ def _worktree_changed_file_hashes() -> dict[str, str | None]:
     """
     status_text = _git_text("status", "--porcelain", "--untracked-files=all") or ""
     return {path: _file_content_hash(path) for path in sorted(_parse_git_status_paths(status_text))}
+
+
+def _worktree_source_hashes() -> dict[str, str | None]:
+    """Return ``{path: content_hash}`` for changed/untracked non-generated files.
+
+    A file absent from the result is unchanged against ``HEAD``, so comparing
+    two snapshots detects every source file written between them.
+    """
+    return {
+        path: digest
+        for path, digest in _worktree_changed_file_hashes().items()
+        if SCOPE_ALL.matches(path)
+    }
 
 
 def _changed_paths_since(recorded_head_sha: str | None) -> set[str]:
@@ -2849,13 +2976,17 @@ def run_release_action(action: str, *, release_version: str | None = None) -> in
     return 2
 
 
-def _print_release_check_summary(executed: list[dict[str, object]]) -> None:
-    """Print per-phase timing for this invocation."""
+def _print_release_check_summary(
+    executed: list[dict[str, object]], *, title: str = "Release check timing"
+) -> None:
+    """Print per-check timing, the failed check and the total for this invocation."""
     if not executed:
         return
-    print("\nRelease check timing (this invocation):")
+    print(f"\n{title} (this invocation):")
     for entry in executed:
         marker = "reused" if entry.get("reused") else f"{entry.get('elapsed_seconds')} s"
+        if entry.get("exit_code"):
+            marker += f"  FAILED (exit {entry.get('exit_code')})"
         print(f"  {entry.get('phase')} | {entry.get('name')}: {marker}")
     ran = [entry for entry in executed if not entry.get("reused")]
     total = round(sum(float(entry.get("elapsed_seconds", 0.0)) for entry in ran), 1)  # type: ignore[arg-type]
@@ -3641,13 +3772,39 @@ def run_profile_plan(
     if plan.profile == "release":
         _purge_release_transient_async_logs()
     commands_run: list[str] = []
+    executed: list[dict[str, object]] = []
     exit_status = 0
+    sources_before = _worktree_source_hashes()
     for step in plan.steps:
         commands_run.append(_command_text(step.command))
+        started_at = time.monotonic()
         rc = _run_step(step)
+        executed.append(
+            {
+                "name": step.name,
+                "phase": plan.profile,
+                "exit_code": rc,
+                "elapsed_seconds": round(time.monotonic() - started_at, 1),
+            }
+        )
         if rc != 0:
             exit_status = rc
             break
+    _print_release_check_summary(executed, title=f"Local checks timing, {plan.profile} profile")
+    # A check that rewrites a source file would leave earlier passed checks
+    # describing content that no longer exists (#274). Generated reports are
+    # excluded: they are written by design and validated by their own checks.
+    modified = sorted(
+        path
+        for path in set(sources_before) | set(_worktree_source_hashes())
+        if sources_before.get(path) != _file_content_hash(path)
+    )
+    if modified:
+        print("ERROR: files changed while the checks ran, so earlier results may be stale:")
+        for path in modified:
+            print(f"  {path}")
+        print("Review the changes and re-run the profile.")
+        exit_status = exit_status or 1
     if task_report_path is not None:
         _write_task_profile_report(
             plan,
