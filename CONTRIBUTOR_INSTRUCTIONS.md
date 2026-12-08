@@ -26,6 +26,34 @@ sources appear to conflict, stop and raise it with the maintainers.
 
 ---
 
+## Simplicity and complexity reduction
+
+Prefer the least complex solution that satisfies verified needs and governing
+contracts.
+
+- Establish whether a change is necessary. A proposed implementation is not
+  itself a requirement. Check existing behavior and evidence first.
+- Prefer eliminating the need, removing unnecessary work, reusing existing
+  capabilities, or deferring nonessential work before adding functionality.
+  No change, removal, consolidation and deferral are legitimate outcomes.
+- Require a concrete need for new abstractions, dependencies, interfaces,
+  configuration, tests, documentation or processes. Avoid speculative
+  extensibility and parallel implementations or sources of truth.
+- Make the smallest complete, maintainable change. Address root causes rather
+  than layering workarounds; remove superseded internal functionality when
+  safe and within approved scope.
+- Reuse existing verification where sufficient. Scale assurance and
+  justification to the actual risk and governing requirements. Apply the same
+  principles to agent instructions, skills, tooling and release workflows.
+
+Do not compromise scientific correctness, statistical validity, security,
+required compatibility or accepted contracts. Propose revising a governing
+decision when it creates unjustified complexity; do not bypass it. Do not
+introduce mandatory reports, gates or procedures merely to demonstrate
+compliance with these principles.
+
+---
+
 ## 1. Required CE-first lifecycle
 
 Use the public `calibrated_explanations` API directly:
@@ -189,7 +217,8 @@ Read planning sources in this order (authority is defined under
 
 Before implementation:
 
-1. Read the active `development/current-work/vX.Y.Z_plan.md`.
+1. Establish the need and check for simpler or existing solutions. Read the
+   active `development/current-work/vX.Y.Z_plan.md` when work is release-scoped.
 2. Confirm an issue/milestone or explicit maintainer instruction supports the
    requested work.
 3. Identify only the ADRs and standards relevant to the change and read their
