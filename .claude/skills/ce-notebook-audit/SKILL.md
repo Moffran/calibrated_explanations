@@ -84,7 +84,10 @@ For each notebook cell, verify:
 1. **Imports**: only `from calibrated_explanations import ...` or
    `import calibrated_explanations as ce`.
 2. **Method calls**: check against `QUICK_API.md` for valid public method names.
-3. **Parameters**: `filter_top=n` not `n_top_features=n` on explanation calls.
+3. **Parameters**: use `n_top_features=n` with
+   `CalibratedExplanations.add_conjunctions(...)` and `filter_top=n` with
+   `CalibratedExplanation.plot(...)`; choose the argument for the specific
+   method.
 4. **No `plt.show()` without a guard block**: notebooks should use
    `%matplotlib inline` and let plots render automatically.
 5. **Data loading**: uses relative paths from workspace root or `data/` directory.
@@ -120,7 +123,7 @@ If these targets are unavailable run individual `nbconvert` commands.
 
 | Issue | Resolution |
 |---|---|
-| `AttributeError: 'Explanation' has no attribute 'n_top_features'` | Replace with `filter_top=n` |
+| `AttributeError: 'Explanation' has no attribute 'n_top_features'` | Do not read it as an attribute; pass `n_top_features=n` to `CalibratedExplanations.add_conjunctions` or `filter_top=n` to `CalibratedExplanation.plot`, depending on the operation |
 | `from calibrated_explanations.core import ...` | Replace with top-level import |
 | `._conformal_calibrator` or any `._x` access | Remove; use public accessor if one exists |
 | `pytest tests/docs/test_navigation.py` fails | Check that all notebooks listed in `docs/` are reachable and render |
