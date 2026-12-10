@@ -80,7 +80,7 @@ Alternatives to decrease the calibrated probability for class APPROVE:
 ---
 
 ## Quick Start
-
+The example uses three data splits. The training set fits the model, the held-out calibration set provides labeled examples for calibration, and the test set supplies a new instance to explain.
 ```bash
 pip install calibrated-explanations
 ```
