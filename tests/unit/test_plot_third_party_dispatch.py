@@ -138,7 +138,7 @@ def calibrated_wrapper() -> WrapCalibratedExplainer:
     rng = np.random.default_rng(7)
     x = rng.normal(size=(40, 3))
     y = (x[:, 0] + x[:, 1] > 0).astype(int)
-    wrapper = WrapCalibratedExplainer(LogisticRegression(random_state=0, solver="liblinear"))
+    wrapper = WrapCalibratedExplainer(LogisticRegression(random_state=0))
     wrapper.fit(x[:20], y[:20])
     wrapper.calibrate(x[20:32], y[20:32])
     return wrapper

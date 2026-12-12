@@ -257,7 +257,7 @@ def learner_and_data():
     rng = np.random.default_rng(0)
     x = rng.standard_normal((30, 2))
     y = (x[:, 0] > 0).astype(int)
-    return LogisticRegression(solver="liblinear").fit(x, y), x, y
+    return LogisticRegression().fit(x, y), x, y
 
 
 @pytest.mark.parametrize(

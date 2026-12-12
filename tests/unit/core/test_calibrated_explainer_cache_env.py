@@ -26,7 +26,7 @@ def learner_and_data():
     rng = np.random.default_rng(42)
     x = rng.standard_normal((30, 2))
     y = (x[:, 0] > 0).astype(int)
-    learner = LogisticRegression(solver="liblinear")
+    learner = LogisticRegression()
     learner.fit(x, y)
     return learner, x, y
 
