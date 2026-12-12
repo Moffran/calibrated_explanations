@@ -339,7 +339,11 @@ def validate_explainer_init_kwargs(
 
 
 def validate_classification_calibration_targets(y: Any, *, learner: Any | None = None) -> None:
-    """Ensure classification calibration data spans at least two known classes."""
+    """Ensure calibration targets hold at least two classes and exactly the learner's classes.
+
+    The probability columns follow ``learner.classes_``. If a class is missing from
+    the targets, their encoding no longer matches those columns (#281).
+    """
     y_arr = _as_1d_array(y)
     unique_classes = np.unique(y_arr)
     details: dict[str, Any] = {
@@ -375,6 +379,22 @@ def validate_classification_calibration_targets(y: Any, *, learner: Any | None =
             )
             raise ValidationError(
                 "Classification calibration labels must be a subset of the fitted learner classes.",
+                details=details,
+            )
+        missing_classes = np.setdiff1d(learner_classes, unique_classes)
+        if missing_classes.size > 0:
+            details.update(
+                {
+                    "requirement": "calibration labels must contain every class in learner.classes_",
+                    "model_class_count": int(learner_classes.shape[0]),
+                    "model_classes": learner_classes.tolist(),
+                    "missing_classes": missing_classes.tolist(),
+                }
+            )
+            raise ValidationError(
+                "Classification calibration requires at least one calibration example of every "
+                f"learner class. Missing from y_cal: {missing_classes.tolist()}. Use a stratified "
+                "split, or fit the learner without these classes.",
                 details=details,
             )
 

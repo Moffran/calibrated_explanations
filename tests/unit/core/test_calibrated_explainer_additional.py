@@ -94,7 +94,7 @@ def test_should_reject_oob_when_calibration_labels_miss_a_learner_class(
     x_cal = np.arange(3).reshape(-1, 1)
     y_cal = pd.Categorical(["cat", "dog", "cat"])
 
-    with pytest.raises(ValidationError, match="learner's classes"):
+    with pytest.raises(ValidationError, match="every learner class"):
         make_mock_explainer(monkeypatch, learner, x_cal, y_cal, oob=True)
 
 
