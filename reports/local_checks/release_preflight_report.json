@@ -23,12 +23,12 @@
   "checks": {
     "adr-001-boundary-check": {
       "command": "python scripts/quality/check_import_graph.py",
-      "completed_at": "2026-12-04T11:58:41.379164+00:00",
-      "completed_epoch": 1796385521.379164,
+      "completed_at": "2026-12-12T13:03:25.737832+00:00",
+      "completed_epoch": 1797080605.7378323,
       "depends_on": [],
-      "elapsed_seconds": 1.656,
+      "elapsed_seconds": 1.047,
       "exit_code": 0,
-      "fingerprint": "89b2f7b0119b48f87874984088cdcc7fa51dc8e57a126768b422aa5dc06dab88",
+      "fingerprint": "be4b59ccdd59bf229079c02266441419cc1195700e93d2bbd776a7cc7feccb82",
       "id": "adr-001-boundary-check",
       "max_age_seconds": null,
       "name": "ADR-001 boundary check",
@@ -49,12 +49,12 @@
     },
     "adr-002-compliance-check": {
       "command": "python scripts/quality/check_adr002_compliance.py",
-      "completed_at": "2026-12-04T11:58:21.336875+00:00",
-      "completed_epoch": 1796385501.3368754,
+      "completed_at": "2026-12-12T13:03:14.111290+00:00",
+      "completed_epoch": 1797080594.1112907,
       "depends_on": [],
-      "elapsed_seconds": 1.484,
+      "elapsed_seconds": 0.75,
       "exit_code": 0,
-      "fingerprint": "11e3576c00e0795de9e77750d26dbfaacf1948a1dd605f69421cbbac083dfaa1",
+      "fingerprint": "1b9e74c91e71c987b828e2f678dbf89efbddf29f640a871aeeacbcc327e55ed2",
       "id": "adr-002-compliance-check",
       "max_age_seconds": null,
       "name": "ADR-002 compliance check",
@@ -75,12 +75,12 @@
     },
     "adr-006-trust-mutation-primitive-guard": {
       "command": "python scripts/quality/check_trust_mutation_primitive.py --root src/calibrated_explanations --report reports/trust_mutation_inventory.json --check",
-      "completed_at": "2026-12-04T11:58:38.609842+00:00",
-      "completed_epoch": 1796385518.6098418,
+      "completed_at": "2026-12-12T13:03:23.867574+00:00",
+      "completed_epoch": 1797080603.8675747,
       "depends_on": [],
-      "elapsed_seconds": 1.547,
+      "elapsed_seconds": 0.953,
       "exit_code": 0,
-      "fingerprint": "530837be453c48f3796cd968a37620f9a7f6020b34ed9819e9f2a3d99d379ecc",
+      "fingerprint": "521ce593cc8f3ce9b8da17668234f2676e9f4de0b79881a00da52ac9306cd085",
       "id": "adr-006-trust-mutation-primitive-guard",
       "max_age_seconds": null,
       "name": "ADR-006 trust-mutation primitive guard",
@@ -101,12 +101,12 @@
     },
     "adr-030-anti-pattern-detector": {
       "command": "python scripts/anti-pattern-analysis/detect_test_anti_patterns.py --tests-dir tests --check --output reports/anti-pattern-analysis/test_anti_pattern_report.csv --report reports/anti-pattern-analysis/test_quality_report.json --baseline .github/test-quality-baseline.json",
-      "completed_at": "2026-12-04T11:59:08.369441+00:00",
-      "completed_epoch": 1796385548.3694415,
+      "completed_at": "2026-12-12T13:03:37.886567+00:00",
+      "completed_epoch": 1797080617.886567,
       "depends_on": [],
-      "elapsed_seconds": 7.625,
+      "elapsed_seconds": 2.844,
       "exit_code": 0,
-      "fingerprint": "11382444d6d3a3b9168c4bd7c906ff635f568e0233925b5e47ec5f082eb7244f",
+      "fingerprint": "ba5b42abbba78362abe2139e7f6171ad8dbb20aee413d14d1977535ae7529ce2",
       "id": "adr-030-anti-pattern-detector",
       "max_age_seconds": null,
       "name": "ADR-030 anti-pattern detector",
@@ -127,12 +127,12 @@
     },
     "adr-030-marker-hygiene": {
       "command": "python scripts/quality/check_marker_hygiene.py --check --report reports/marker-hygiene/marker_hygiene_report.json --baseline .github/marker-hygiene-baseline.json",
-      "completed_at": "2026-12-04T11:58:05.527981+00:00",
-      "completed_epoch": 1796385485.5279818,
+      "completed_at": "2026-12-12T13:03:06.516734+00:00",
+      "completed_epoch": 1797080586.516735,
       "depends_on": [],
-      "elapsed_seconds": 8.953,
+      "elapsed_seconds": 1.5,
       "exit_code": 0,
-      "fingerprint": "1c9ddd27b51c335bff29ea3e7c8aba48fe5ba3f76101b755c97989e8de704b3b",
+      "fingerprint": "a3ea24495430b0533891f02be8f6ea09927e60185453c9671a0cc185389f46ab",
       "id": "adr-030-marker-hygiene",
       "max_age_seconds": null,
       "name": "ADR-030 marker hygiene",
@@ -153,12 +153,12 @@
     },
     "adr-030-test-helper-export-guard": {
       "command": "python scripts/quality/check_no_test_helper_exports.py --root src/calibrated_explanations --report reports/anti-pattern-analysis/test_helper_wrapper_report.json",
-      "completed_at": "2026-12-04T11:58:35.858281+00:00",
-      "completed_epoch": 1796385515.8582814,
+      "completed_at": "2026-12-12T13:03:22.119978+00:00",
+      "completed_epoch": 1797080602.1199787,
       "depends_on": [],
-      "elapsed_seconds": 1.641,
+      "elapsed_seconds": 0.953,
       "exit_code": 0,
-      "fingerprint": "d9941aaa0ff87597f185d5853aac59d396cd94559e92008d14f8e3396e53510e",
+      "fingerprint": "4b4be6aab64ae2ee186fb01a1315964308b8753046116aa4cc03cd1202824c06",
       "id": "adr-030-test-helper-export-guard",
       "max_age_seconds": null,
       "name": "ADR-030 test-helper export guard",
@@ -179,12 +179,12 @@
     },
     "adr-034-configmanager-usage-guard": {
       "command": "python scripts/quality/check_config_manager_usage.py --root src/calibrated_explanations --scope runtime --report reports/quality/config_manager_usage_report.json --check",
-      "completed_at": "2026-12-04T11:58:47.449472+00:00",
-      "completed_epoch": 1796385527.4494722,
+      "completed_at": "2026-12-12T13:03:29.731514+00:00",
+      "completed_epoch": 1797080609.7315142,
       "depends_on": [],
-      "elapsed_seconds": 2.0,
+      "elapsed_seconds": 1.203,
       "exit_code": 0,
-      "fingerprint": "a921f149988fda44b27d410e670501da6996504e85e1f8771ce06f385ede68cd",
+      "fingerprint": "0676c0255d33cf3f2b0c7f762b7df78b68b4304eee3f20dcba2d9f57686bdfee",
       "id": "adr-034-configmanager-usage-guard",
       "max_age_seconds": null,
       "name": "ADR-034 ConfigManager usage guard",
@@ -205,12 +205,12 @@
     },
     "agent-instruction-consistency": {
       "command": "python scripts/quality/check_agent_instruction_consistency.py",
-      "completed_at": "2026-12-04T11:58:11.737290+00:00",
-      "completed_epoch": 1796385491.73729,
+      "completed_at": "2026-12-12T13:03:11.128129+00:00",
+      "completed_epoch": 1797080591.128129,
       "depends_on": [],
-      "elapsed_seconds": 1.875,
+      "elapsed_seconds": 0.359,
       "exit_code": 0,
-      "fingerprint": "8f70d7df82d86d7555804c16de273d259a88f34e7baea82f52799c2a6445e721",
+      "fingerprint": "50ec6ba69339c1b0e8f160b006c53117595a79e286b6db183cee7644a01dad59",
       "id": "agent-instruction-consistency",
       "max_age_seconds": null,
       "name": "Agent instruction consistency",
@@ -231,12 +231,12 @@
     },
     "capability-chain-validator": {
       "command": "python scripts/quality/validate_capability_chain.py --check",
-      "completed_at": "2026-12-04T11:59:49.470416+00:00",
-      "completed_epoch": 1796385589.4704163,
+      "completed_at": "2026-12-12T13:03:55.569573+00:00",
+      "completed_epoch": 1797080635.5695732,
       "depends_on": [],
-      "elapsed_seconds": 2.344,
+      "elapsed_seconds": 0.547,
       "exit_code": 0,
-      "fingerprint": "29dbd85c4f1afcc99499ec6e3b71cd8ff82bfe738b4c8360b2d3f85d39d753b0",
+      "fingerprint": "019172fe3033e5bc77516fd6a09116ff2ea0dbf706999e106fd785d179e97ed2",
       "id": "capability-chain-validator",
       "max_age_seconds": null,
       "name": "Capability-chain validator",
@@ -258,12 +258,12 @@
     },
     "capability-evidence-refresh": {
       "command": "python scripts/generate_tif_evidence.py --check-current",
-      "completed_at": "2026-12-04T11:59:41.425725+00:00",
-      "completed_epoch": 1796385581.4267397,
+      "completed_at": "2026-12-12T13:03:53.886699+00:00",
+      "completed_epoch": 1797080633.886699,
       "depends_on": [],
-      "elapsed_seconds": 23.734,
+      "elapsed_seconds": 8.813,
       "exit_code": 0,
-      "fingerprint": "af908ad4a410f1bb183a1a518ae231043f022b288c05fc417e8b86729161a4e8",
+      "fingerprint": "1cf3ad67b5c2c72ecbd8b91f2c00475d3ed86de59ee0c4c26169156f7702469b",
       "id": "capability-evidence-refresh",
       "max_age_seconds": null,
       "name": "Capability evidence refresh",
@@ -286,12 +286,12 @@
     },
     "ci-policy-full-inventory": {
       "command": "python scripts/quality/validate_ci_policy.py --full-inventory",
-      "completed_at": "2026-12-04T11:58:06.832869+00:00",
-      "completed_epoch": 1796385486.83287,
+      "completed_at": "2026-12-12T13:03:07.640788+00:00",
+      "completed_epoch": 1797080587.6407886,
       "depends_on": [],
-      "elapsed_seconds": 0.563,
+      "elapsed_seconds": 0.266,
       "exit_code": 0,
-      "fingerprint": "8c1c311523058a9ceabb70bea13cba1febdefb5dee4a8b16bbc7d69e247a45f9",
+      "fingerprint": "0748ed985d33c104eb0c1a6b2b5879466135f74d8a3ec22b6410ab163fb27eca",
       "id": "ci-policy-full-inventory",
       "max_age_seconds": null,
       "name": "CI policy (full inventory)",
@@ -312,12 +312,12 @@
     },
     "class-surface-allowlist-gate": {
       "command": "python scripts/quality/check_class_surface_allowlist.py --check --report reports/quality/class_surface_allowlist_report.json",
-      "completed_at": "2026-12-04T11:59:59.013991+00:00",
-      "completed_epoch": 1796385599.0139909,
+      "completed_at": "2026-12-12T13:04:01.996292+00:00",
+      "completed_epoch": 1797080641.9962924,
       "depends_on": [],
-      "elapsed_seconds": 6.75,
+      "elapsed_seconds": 4.312,
       "exit_code": 0,
-      "fingerprint": "7578e31377d4db9146016d5de71734e0f670c7c5d434f199f440582fc35d8954",
+      "fingerprint": "87c3c66bf5cb36512bfb06bff72956103adccdac4edcfc63c7dcb37711388f8e",
       "id": "class-surface-allowlist-gate",
       "max_age_seconds": null,
       "name": "Class-surface allowlist gate",
@@ -338,12 +338,12 @@
     },
     "dependency-audit": {
       "command": "pip-audit -r requirements.txt -r docs/requirements-doc.txt --ignore-vuln GHSA-xm59-rqc7-hhvf",
-      "completed_at": "2026-12-04T12:02:30.424648+00:00",
-      "completed_epoch": 1796385750.424649,
+      "completed_at": "2026-12-12T13:05:49.496958+00:00",
+      "completed_epoch": 1797080749.4969585,
       "depends_on": [],
-      "elapsed_seconds": 93.328,
+      "elapsed_seconds": 68.516,
       "exit_code": 0,
-      "fingerprint": "94633574b6689e0fcd2aa7a94e2f1a68c534a33e7ac0fb151b9879f194654b8e",
+      "fingerprint": "dc6fa7a29bb601e63a150fa7284cbe511e03fad8a3089b0303d1e2e057b4b6c5",
       "id": "dependency-audit",
       "max_age_seconds": 86400,
       "name": "Dependency audit",
@@ -367,12 +367,12 @@
     },
     "deprecation-ledger-gate-adr-011": {
       "command": "python scripts/local_checks.py --deprecation-ledger",
-      "completed_at": "2026-12-04T11:58:09.129377+00:00",
-      "completed_epoch": 1796385489.1293778,
+      "completed_at": "2026-12-12T13:03:09.953840+00:00",
+      "completed_epoch": 1797080589.9538405,
       "depends_on": [],
-      "elapsed_seconds": 0.437,
+      "elapsed_seconds": 0.344,
       "exit_code": 0,
-      "fingerprint": "52a84684de53f8361df11a9673543eae38bf5676ffd9dd649c4b77424819c070",
+      "fingerprint": "544f74e0b0d281e3fe10972a0a885da360be6c3f30a0425e098f3b1628d492af",
       "id": "deprecation-ledger-gate-adr-011",
       "max_age_seconds": null,
       "name": "Deprecation ledger gate (ADR-011)",
@@ -393,12 +393,12 @@
     },
     "docs-linkcheck": {
       "command": "python -m sphinx -b linkcheck -D nbsphinx_execute=never docs docs/_build/linkcheck",
-      "completed_at": "2026-12-04T12:07:52.174370+00:00",
-      "completed_epoch": 1796386072.1743705,
+      "completed_at": "2026-12-12T13:11:56.037111+00:00",
+      "completed_epoch": 1797081116.0371118,
       "depends_on": [],
-      "elapsed_seconds": 97.11,
+      "elapsed_seconds": 208.344,
       "exit_code": 0,
-      "fingerprint": "cabc010e3cbcc5964a6777e434fdb2bded01b9e6951fd8779bf8b03589b8fd0a",
+      "fingerprint": "bb2ba3fced3c6258687af19d0564a9a12e6d8423faf63844384061cf3c78916b",
       "id": "docs-linkcheck",
       "max_age_seconds": 86400,
       "name": "Docs linkcheck",
@@ -421,12 +421,12 @@
     },
     "docstring-coverage": {
       "command": "python scripts/quality/check_docstring_coverage.py --fail-under 94.0",
-      "completed_at": "2026-12-04T11:58:17.803023+00:00",
-      "completed_epoch": 1796385497.803023,
+      "completed_at": "2026-12-12T13:03:12.541824+00:00",
+      "completed_epoch": 1797080592.5418246,
       "depends_on": [],
-      "elapsed_seconds": 4.844,
+      "elapsed_seconds": 0.609,
       "exit_code": 0,
-      "fingerprint": "c230cea5851696b6e8bd2de19c29bc5372f05c6f5842d1243c3a21d17dce6b9f",
+      "fingerprint": "7e01f6048d2009658f705cda95a4bae127fa960bdf523d8746e3b4d27782387e",
       "id": "docstring-coverage",
       "max_age_seconds": null,
       "name": "Docstring coverage",
@@ -447,12 +447,12 @@
     },
     "editable-install-release-tree": {
       "command": "python -m pip install -e .[dev]",
-      "completed_at": "2026-12-04T11:57:45.787203+00:00",
-      "completed_epoch": 1796385465.7872036,
+      "completed_at": "2026-12-12T13:02:57.346283+00:00",
+      "completed_epoch": 1797080577.346283,
       "depends_on": [],
-      "elapsed_seconds": 17.438,
+      "elapsed_seconds": 15.875,
       "exit_code": 0,
-      "fingerprint": "6be11a097d8dd138f332a6d7275effeb00aadfaf2df9df219d17312e837c1165",
+      "fingerprint": "9df08a21b974e4637d53f7e8d0bdf6457680c8fcfe16dcb71fba710894f0946d",
       "id": "editable-install-release-tree",
       "max_age_seconds": null,
       "name": "Editable install (release tree)",
@@ -475,15 +475,15 @@
       "status": "passed"
     },
     "editable-install-version-smoke": {
-      "command": "python -c import sys, importlib.metadata as md; from pathlib import Path; import calibrated_explanations as ce; expected = '1.1.2'; actual = ce.__version__; installed = md.version('calibrated-explanations'); assert actual == expected, f'Imported version mismatch: {actual!r} != {expected!r}'; assert installed == expected, f'Installed distribution version mismatch: {installed!r} != {expected!r}'; print(actual)",
-      "completed_at": "2026-12-04T11:57:48.427018+00:00",
-      "completed_epoch": 1796385468.4270184,
+      "command": "python -c import sys, importlib.metadata as md; from pathlib import Path; import calibrated_explanations as ce; expected = '1.1.3'; actual = ce.__version__; installed = md.version('calibrated-explanations'); assert actual == expected, f'Imported version mismatch: {actual!r} != {expected!r}'; assert installed == expected, f'Installed distribution version mismatch: {installed!r} != {expected!r}'; print(actual)",
+      "completed_at": "2026-12-12T13:02:58.788140+00:00",
+      "completed_epoch": 1797080578.78814,
       "depends_on": [
         "editable-install-release-tree"
       ],
-      "elapsed_seconds": 0.828,
+      "elapsed_seconds": 0.375,
       "exit_code": 0,
-      "fingerprint": "b7fd48190f0381c7b12275d1db45eaa9b3f90b19711b9f34f239b3271a9f755b",
+      "fingerprint": "0af859c0c605d8b52dc44c4ea6ad1f935c12f1985c7901e4ae912e87240a7a1b",
       "id": "editable-install-version-smoke",
       "max_age_seconds": null,
       "name": "Editable install version smoke",
@@ -505,12 +505,12 @@
     },
     "evaluation-freeze-guard-tracked-files": {
       "command": "python -c import subprocess, sys; out = subprocess.run(['git', 'ls-files', 'evaluation'], capture_output=True, text=True, check=True).stdout; bad = [line for line in out.splitlines() if line and not line.endswith('README.md')]; print('\\n'.join(bad)); sys.exit(1 if bad else 0)",
-      "completed_at": "2026-12-04T11:58:07.939724+00:00",
-      "completed_epoch": 1796385487.9397247,
+      "completed_at": "2026-12-12T13:03:08.816729+00:00",
+      "completed_epoch": 1797080588.816729,
       "depends_on": [],
-      "elapsed_seconds": 0.375,
+      "elapsed_seconds": 0.359,
       "exit_code": 0,
-      "fingerprint": "40f5a4f7b15a229b150efd6359ac9c0a92028d47ccc34af9c002b0e01519eb9d",
+      "fingerprint": "89b37b6798e711938246aeb0a234c942c47614604ef9c2f4ff6a384a5bf9156e",
       "id": "evaluation-freeze-guard-tracked-files",
       "max_age_seconds": null,
       "name": "evaluation/ freeze guard (tracked files)",
@@ -531,12 +531,12 @@
     },
     "forbidden-doc-pattern-gates": {
       "command": "python scripts/quality/check_forbidden_doc_patterns.py --all-checks",
-      "completed_at": "2026-12-04T12:00:12.000497+00:00",
-      "completed_epoch": 1796385612.0004978,
+      "completed_at": "2026-12-12T13:04:05.336360+00:00",
+      "completed_epoch": 1797080645.3363602,
       "depends_on": [],
-      "elapsed_seconds": 10.453,
+      "elapsed_seconds": 2.516,
       "exit_code": 0,
-      "fingerprint": "d820225b27c8241aabf3d8306ff99c51704edca40ca5a2f68100ab84a793311a",
+      "fingerprint": "b0c021889c4be7b30ff1894aba12ac133daa37669eb8ce2eaa141f9a1c48dda5",
       "id": "forbidden-doc-pattern-gates",
       "max_age_seconds": null,
       "name": "Forbidden doc-pattern gates",
@@ -557,17 +557,17 @@
     },
     "full-test-suite-with-coverage": {
       "command": "python -m pytest -q -o addopts= --cov=src/calibrated_explanations --cov-config=pyproject.toml --cov-report=xml:coverage.xml --cov-fail-under=90",
-      "completed_at": "2026-12-04T12:22:36.676920+00:00",
-      "completed_epoch": 1796386956.6769202,
+      "completed_at": "2026-12-12T13:23:14.951864+00:00",
+      "completed_epoch": 1797081794.951864,
       "depends_on": [],
-      "elapsed_seconds": 883.703,
+      "elapsed_seconds": 678.047,
       "exit_code": 0,
-      "fingerprint": "f42b73939ed459c040e06b8c6075265a1ab438acddd427660e62a4e58c01eb20",
+      "fingerprint": "af4c79b7e9ed0aa5663fb5587781204ecf9353845fa74c7861a93cf02283f93f",
       "id": "full-test-suite-with-coverage",
       "max_age_seconds": null,
       "name": "Full test suite with coverage",
       "outputs": {
-        "coverage.xml": "aca690190c4de3a0f7e8cab4a83e67ffd3c3f9b92947a56caaf191cef251f2a8"
+        "coverage.xml": "46539dc983e57a730d5a06e21765a6e731259736153fefd451c465daac041dc2"
       },
       "outputs_patterns": [
         "coverage.xml"
@@ -590,12 +590,12 @@
     },
     "generated-report-local-path-guard": {
       "command": "python scripts/quality/check_no_local_paths_in_reports.py --check --report reports/quality/no_local_paths_report.json",
-      "completed_at": "2026-12-04T12:56:23.110070+00:00",
-      "completed_epoch": 1796388983.1100707,
+      "completed_at": "2026-12-12T13:46:26.115076+00:00",
+      "completed_epoch": 1797083186.115076,
       "depends_on": [],
-      "elapsed_seconds": 4.329,
+      "elapsed_seconds": 4.704,
       "exit_code": 0,
-      "fingerprint": "e5cab83050ceabc48253c1fbf959b2b47edb8ce4a463b9262d05916957464d60",
+      "fingerprint": "9aa3bce629a74b73450d9e164ab666f6c1cf390f88f6ae441a7a9e785c24ab73",
       "id": "generated-report-local-path-guard",
       "max_age_seconds": null,
       "name": "Generated report local-path guard",
@@ -621,12 +621,12 @@
     },
     "instruction-index-consistency": {
       "command": "python scripts/quality/sync_instruction_indexes.py --check",
-      "completed_at": "2026-12-04T11:58:53.924505+00:00",
-      "completed_epoch": 1796385533.924506,
+      "completed_at": "2026-12-12T13:03:33.006444+00:00",
+      "completed_epoch": 1797080613.0064445,
       "depends_on": [],
-      "elapsed_seconds": 1.938,
+      "elapsed_seconds": 0.312,
       "exit_code": 0,
-      "fingerprint": "2dcc74b38d27702daf61eee02c65e2ce09b08f2eea00b9f8cc86d07996c2280e",
+      "fingerprint": "0cf889b936e325cc2de811211578d9aa10a60f6881845775472e7fc28103bc98",
       "id": "instruction-index-consistency",
       "max_age_seconds": null,
       "name": "Instruction index consistency",
@@ -647,12 +647,12 @@
     },
     "micro-benchmark": {
       "command": "python scripts/perf/micro_bench_perf.py",
-      "completed_at": "2026-12-04T12:55:24.602881+00:00",
-      "completed_epoch": 1796388924.602882,
+      "completed_at": "2026-12-12T13:45:21.078544+00:00",
+      "completed_epoch": 1797083121.0785444,
       "depends_on": [],
-      "elapsed_seconds": 14.547,
+      "elapsed_seconds": 16.125,
       "exit_code": 0,
-      "fingerprint": "f1fae5c0b040030741df43173f4decd3a2fb87c03020516da9a33903d44bb59a",
+      "fingerprint": "d5d9395356529bd5be0c1e951635ad3c1b802aa02bf064caf09512d359b4f38f",
       "id": "micro-benchmark",
       "max_age_seconds": null,
       "name": "Micro benchmark",
@@ -680,12 +680,12 @@
     },
     "mypy-phase-1b-scope": {
       "command": "python -m mypy src/calibrated_explanations/core/exceptions.py src/calibrated_explanations/core/validation.py src/calibrated_explanations/api/params.py --config-file pyproject.toml",
-      "completed_at": "2026-12-04T12:00:14.332209+00:00",
-      "completed_epoch": 1796385614.3322093,
+      "completed_at": "2026-12-12T13:04:06.968021+00:00",
+      "completed_epoch": 1797080646.9680219,
       "depends_on": [],
-      "elapsed_seconds": 1.547,
+      "elapsed_seconds": 0.844,
       "exit_code": 0,
-      "fingerprint": "edfbb81cab7cdc71c9d46918d507f09457216268202c50be9832b8cec397e864",
+      "fingerprint": "0b53df2e82e79af71f4e7dbe267593a69518e7941ffe5fdf51904198d07bc5cd",
       "id": "mypy-phase-1b-scope",
       "max_age_seconds": null,
       "name": "Mypy (Phase 1B scope)",
@@ -706,12 +706,12 @@
     },
     "notebook-audit": {
       "command": "python scripts/quality/audit_notebook_api.py notebooks --json artifacts/notebook_audit.json",
-      "completed_at": "2026-12-04T11:58:25.396700+00:00",
-      "completed_epoch": 1796385505.3967006,
+      "completed_at": "2026-12-12T13:03:16.811294+00:00",
+      "completed_epoch": 1797080596.8112946,
       "depends_on": [],
-      "elapsed_seconds": 0.938,
+      "elapsed_seconds": 0.328,
       "exit_code": 0,
-      "fingerprint": "4a0302028adb68866b9d4dcf36f3049f0079adcc79874a5d8b93c8555ef4ff91",
+      "fingerprint": "596a24d5a348e423d60ca21587fef8ba1cc9d2e88634f3123f2e0db4bca4d39c",
       "id": "notebook-audit",
       "max_age_seconds": null,
       "name": "Notebook audit",
@@ -732,12 +732,12 @@
     },
     "notebook-naming-lint-std-002-notebooks": {
       "command": "python -m nbqa ruff notebooks --select N",
-      "completed_at": "2026-12-04T11:59:16.389781+00:00",
-      "completed_epoch": 1796385556.3897812,
+      "completed_at": "2026-12-12T13:03:44.126458+00:00",
+      "completed_epoch": 1797080624.1264582,
       "depends_on": [],
-      "elapsed_seconds": 4.844,
+      "elapsed_seconds": 3.578,
       "exit_code": 0,
-      "fingerprint": "2ddbe66a11265d3f89f490c11a10f5195e7a2957d18c728c26e8bcaeea1b4d5e",
+      "fingerprint": "4f3918e67a67088e91728f6ae2ef6c7ee18bb1c8ee6217f70386e2002ba74d2d",
       "id": "notebook-naming-lint-std-002-notebooks",
       "max_age_seconds": null,
       "name": "Notebook naming lint (STD-002 notebooks)",
@@ -758,17 +758,17 @@
     },
     "notebook-notebooks-advanced-demo-conditional": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_conditional.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-conditional.json --inplace",
-      "completed_at": "2026-12-04T12:34:16.295608+00:00",
-      "completed_epoch": 1796387656.2956085,
+      "completed_at": "2026-12-12T13:32:02.125594+00:00",
+      "completed_epoch": 1797082322.1255946,
       "depends_on": [],
-      "elapsed_seconds": 76.063,
+      "elapsed_seconds": 80.922,
       "exit_code": 0,
-      "fingerprint": "a8b8d73c0eb519da946da89fc5bc85f9426f256a1de6f6473f8ec5901221fb4a",
+      "fingerprint": "394fde7e242883d799c629a162c5c04b9e6585ad902e57222d56a0860e9d096d",
       "id": "notebook-notebooks-advanced-demo-conditional",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/advanced/demo_conditional.ipynb",
       "outputs": {
-        "notebooks/advanced/demo_conditional.ipynb": "b8f30c4c1e360abf98e7280044fa0af5b5c319b1b54041f6ca06615377bbe06b"
+        "notebooks/advanced/demo_conditional.ipynb": "45ff75a9827585f0b47ee0790cf4c7d07fda84d55981352b066b9ae0c9dd5178"
       },
       "outputs_patterns": [
         "notebooks/advanced/demo_conditional.ipynb"
@@ -795,17 +795,17 @@
     },
     "notebook-notebooks-advanced-demo-config-management": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_config_management.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-config-management.json --inplace",
-      "completed_at": "2026-12-04T12:34:28.661568+00:00",
-      "completed_epoch": 1796387668.661569,
+      "completed_at": "2026-12-12T13:32:15.613945+00:00",
+      "completed_epoch": 1797082335.6139455,
       "depends_on": [],
-      "elapsed_seconds": 11.578,
+      "elapsed_seconds": 12.781,
       "exit_code": 0,
-      "fingerprint": "9825e8aaa6b7b7e28b5e47745b5582d81d49780896f53891ec3fa094d110f9e5",
+      "fingerprint": "15c3ee19bb81f7abfc7beaf34938f4093a7280e355328d56afe6e5c3ac078d4c",
       "id": "notebook-notebooks-advanced-demo-config-management",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/advanced/demo_config_management.ipynb",
       "outputs": {
-        "notebooks/advanced/demo_config_management.ipynb": "3dfd604c2e3f6aaa2d3584de384cb8c6f22027024df43d6ae93d30b83980594b"
+        "notebooks/advanced/demo_config_management.ipynb": "22871ec9a3961ebddd4296189d452495723aa6f7650a1263e9ab2d8270703706"
       },
       "outputs_patterns": [
         "notebooks/advanced/demo_config_management.ipynb"
@@ -832,17 +832,17 @@
     },
     "notebook-notebooks-advanced-demo-narrative-explanations": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_narrative_explanations.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-narrative-explanations.json --inplace",
-      "completed_at": "2026-12-04T12:34:47.042785+00:00",
-      "completed_epoch": 1796387687.0427856,
+      "completed_at": "2026-12-12T13:32:37.753117+00:00",
+      "completed_epoch": 1797082357.7531178,
       "depends_on": [],
-      "elapsed_seconds": 17.625,
+      "elapsed_seconds": 21.438,
       "exit_code": 0,
-      "fingerprint": "c4a6a9d0dee867bfb9a5ca4e88fde28ff197d55f8b39fc4448bfdd9babf113b0",
+      "fingerprint": "7c6b961c2dc51632c6aa6180cf72c7dfdd244c6f5d597be6430f14bcb8b931a8",
       "id": "notebook-notebooks-advanced-demo-narrative-explanations",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/advanced/demo_narrative_explanations.ipynb",
       "outputs": {
-        "notebooks/advanced/demo_narrative_explanations.ipynb": "e7334894ca3d00c1f35ab29a09876e53cc25e4ca9c98eb8f5adab46be3d83fac"
+        "notebooks/advanced/demo_narrative_explanations.ipynb": "b727cc26cb5da3d3e82a997cd560cdcfc7132feb11d45304322d37a323add08d"
       },
       "outputs_patterns": [
         "notebooks/advanced/demo_narrative_explanations.ipynb"
@@ -869,17 +869,17 @@
     },
     "notebook-notebooks-advanced-demo-plugin-wiring": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_plugin_wiring.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-plugin-wiring.json --inplace",
-      "completed_at": "2026-12-04T12:35:03.877312+00:00",
-      "completed_epoch": 1796387703.8773127,
+      "completed_at": "2026-12-12T13:32:54.599375+00:00",
+      "completed_epoch": 1797082374.5993757,
       "depends_on": [],
-      "elapsed_seconds": 16.016,
+      "elapsed_seconds": 16.141,
       "exit_code": 0,
-      "fingerprint": "7f7b66cea0a86537b8ab2992be323630f09028015aabbb36bb567a8a76716647",
+      "fingerprint": "0ff444769040d1c0f0b217055725517690ca52a9cf4c0c6a162c91fd7c3d6e4f",
       "id": "notebook-notebooks-advanced-demo-plugin-wiring",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/advanced/demo_plugin_wiring.ipynb",
       "outputs": {
-        "notebooks/advanced/demo_plugin_wiring.ipynb": "cea160478db8a4b4eb260924e5b09d3c9cffadb91c69a38dd28b17364f9a0f00"
+        "notebooks/advanced/demo_plugin_wiring.ipynb": "1bdd822bc840e7f5e1f5d8f63cc01e8373672b8b352e8bd48c6f0dade4877cb5"
       },
       "outputs_patterns": [
         "notebooks/advanced/demo_plugin_wiring.ipynb"
@@ -906,17 +906,17 @@
     },
     "notebook-notebooks-advanced-demo-reject": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_reject.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-reject.json --inplace",
-      "completed_at": "2026-12-04T12:35:22.179394+00:00",
-      "completed_epoch": 1796387722.1793947,
+      "completed_at": "2026-12-12T13:33:13.901048+00:00",
+      "completed_epoch": 1797082393.901048,
       "depends_on": [],
-      "elapsed_seconds": 17.515,
+      "elapsed_seconds": 18.562,
       "exit_code": 0,
-      "fingerprint": "7ea8406479db76ef576e6dfc7620fcca982ba152db2cf57af96a5fa857e7914f",
+      "fingerprint": "7d844c809430bfd30632befd50c59df27d636f2627e93a4e00bb2e922c2a1dce",
       "id": "notebook-notebooks-advanced-demo-reject",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/advanced/demo_reject.ipynb",
       "outputs": {
-        "notebooks/advanced/demo_reject.ipynb": "2a92346e77645f89caf017df5b080dd91f111c4b17406eef922e8e788ae51772"
+        "notebooks/advanced/demo_reject.ipynb": "19da6067ee8302639723ce675c83e8fe118690793b2f5774baf0b1054c5c5f5c"
       },
       "outputs_patterns": [
         "notebooks/advanced/demo_reject.ipynb"
@@ -943,17 +943,17 @@
     },
     "notebook-notebooks-advanced-demo-under-the-hood": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_under_the_hood.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-under-the-hood.json --inplace",
-      "completed_at": "2026-12-04T12:35:40.757662+00:00",
-      "completed_epoch": 1796387740.7576628,
+      "completed_at": "2026-12-12T13:33:35.039813+00:00",
+      "completed_epoch": 1797082415.0398133,
       "depends_on": [],
-      "elapsed_seconds": 17.86,
+      "elapsed_seconds": 20.39,
       "exit_code": 0,
-      "fingerprint": "389b77f08a0a3203b08c42035ac251ebd7b3bbd6b61bd8bc2f9356073329e153",
+      "fingerprint": "f41c983c28f7919ebbf91c0b87d646d8e9f45ff0444de394dc8550054fcbb61d",
       "id": "notebook-notebooks-advanced-demo-under-the-hood",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/advanced/demo_under_the_hood.ipynb",
       "outputs": {
-        "notebooks/advanced/demo_under_the_hood.ipynb": "fc6ccc52ea665b5472d6101b78cf1b82fd7b40e7ac45455212df9e274b2d5d40"
+        "notebooks/advanced/demo_under_the_hood.ipynb": "cff8f7d4a4370cca611c6ea0092e6049a6df499b27cee520759966cd05c24fbf"
       },
       "outputs_patterns": [
         "notebooks/advanced/demo_under_the_hood.ipynb"
@@ -980,17 +980,17 @@
     },
     "notebook-notebooks-advanced-fast-feature-filtering-demo": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/fast_feature_filtering_demo.ipynb --include-slow --bind-current-python --cell-timeout 5400 --notebook-timeout 7200 --output reports/docs/notebooks/notebooks-advanced-fast-feature-filtering-demo.json --inplace",
-      "completed_at": "2026-12-04T12:55:09.348620+00:00",
-      "completed_epoch": 1796388909.3486202,
+      "completed_at": "2026-12-12T13:45:03.937679+00:00",
+      "completed_epoch": 1797083103.937679,
       "depends_on": [],
-      "elapsed_seconds": 1167.422,
+      "elapsed_seconds": 687.875,
       "exit_code": 0,
-      "fingerprint": "4f86b0c84450584b9326086de0b7e0b87c94c6189414f8409701047a35863726",
+      "fingerprint": "0e03a6f778dd7a0709b1afdaa41f8069c0b1dfe83b2ad4489d664b0e185ace12",
       "id": "notebook-notebooks-advanced-fast-feature-filtering-demo",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/advanced/fast_feature_filtering_demo.ipynb",
       "outputs": {
-        "notebooks/advanced/fast_feature_filtering_demo.ipynb": "fbd73fe25b182eeadf6b697380dd6c7bd1d9cdc4c58a097f186e1467539acf61"
+        "notebooks/advanced/fast_feature_filtering_demo.ipynb": "0cd0471966702f81604e35f7c551fbfbd78723dd3f42837498a93af0d244adb3"
       },
       "outputs_patterns": [
         "notebooks/advanced/fast_feature_filtering_demo.ipynb"
@@ -1017,17 +1017,17 @@
     },
     "notebook-notebooks-core-demos-demo-binary-classification": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_binary_classification.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-binary-classification.json --inplace",
-      "completed_at": "2026-12-04T12:25:35.792758+00:00",
-      "completed_epoch": 1796387135.7937613,
+      "completed_at": "2026-12-12T13:25:28.521408+00:00",
+      "completed_epoch": 1797081928.5214088,
       "depends_on": [],
-      "elapsed_seconds": 22.234,
+      "elapsed_seconds": 15.797,
       "exit_code": 0,
-      "fingerprint": "19fcc626607840c7158dd101faaf502bf21d76f4125373d7bf2b5786cd97cef8",
+      "fingerprint": "f8d0590eafb3c825ce320974cff268e08eb45f2108e7dc65e175f2ca5d41df76",
       "id": "notebook-notebooks-core-demos-demo-binary-classification",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/core_demos/demo_binary_classification.ipynb",
       "outputs": {
-        "notebooks/core_demos/demo_binary_classification.ipynb": "6432904e72c9c025fb13e1663bad2f4c0149d272dbbf167aa92c104f3ebb4984"
+        "notebooks/core_demos/demo_binary_classification.ipynb": "11607b1eb651b48ba43a65843f910b405ace7c4864f45f1855146c4fd2340107"
       },
       "outputs_patterns": [
         "notebooks/core_demos/demo_binary_classification.ipynb"
@@ -1054,17 +1054,17 @@
     },
     "notebook-notebooks-core-demos-demo-multiclass-glass": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_multiclass_glass.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-multiclass-glass.json --inplace",
-      "completed_at": "2026-12-04T12:27:39.703780+00:00",
-      "completed_epoch": 1796387259.7037802,
+      "completed_at": "2026-12-12T13:26:58.747893+00:00",
+      "completed_epoch": 1797082018.747893,
       "depends_on": [],
-      "elapsed_seconds": 123.156,
+      "elapsed_seconds": 89.484,
       "exit_code": 0,
-      "fingerprint": "4a743c872a609653176d12863bf8e122b4b18c42e5ad41337089b5b5c846e7ce",
+      "fingerprint": "6b59e039c76452a3e03e8e51f309514b726ddd6cf3606561efbce849979546ab",
       "id": "notebook-notebooks-core-demos-demo-multiclass-glass",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/core_demos/demo_multiclass_glass.ipynb",
       "outputs": {
-        "notebooks/core_demos/demo_multiclass_glass.ipynb": "72d484142d92c93d85327efb8ac67acd3384f016701488ee50e50813d504afcc"
+        "notebooks/core_demos/demo_multiclass_glass.ipynb": "836a750bdded30b587eb6a0374a557b37493b86c91b6657275d56b7fefb5de9f"
       },
       "outputs_patterns": [
         "notebooks/core_demos/demo_multiclass_glass.ipynb"
@@ -1091,17 +1091,17 @@
     },
     "notebook-notebooks-core-demos-demo-probabilistic-regression": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_probabilistic_regression.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-probabilistic-regression.json --inplace",
-      "completed_at": "2026-12-04T12:28:50.855862+00:00",
-      "completed_epoch": 1796387330.8558624,
+      "completed_at": "2026-12-12T13:27:54.469758+00:00",
+      "completed_epoch": 1797082074.4697587,
       "depends_on": [],
-      "elapsed_seconds": 70.063,
+      "elapsed_seconds": 54.985,
       "exit_code": 0,
-      "fingerprint": "f82d294f4c1b05b0fc5e7f24f81bc700f89eb2b10324220a7aefe21908179ddd",
+      "fingerprint": "704bb9f0ebb863dbadfed0bf52d6877e4ec06ab0287e563e2177bf077f2b5f57",
       "id": "notebook-notebooks-core-demos-demo-probabilistic-regression",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/core_demos/demo_probabilistic_regression.ipynb",
       "outputs": {
-        "notebooks/core_demos/demo_probabilistic_regression.ipynb": "cf3b1f901c2e6e8d3df96b0be23336a19de96a2180f1dd85a35a9c77500730e9"
+        "notebooks/core_demos/demo_probabilistic_regression.ipynb": "516270582db3260d5a946bf0655080af52c865133f5f90702885d9890e7e0579"
       },
       "outputs_patterns": [
         "notebooks/core_demos/demo_probabilistic_regression.ipynb"
@@ -1128,17 +1128,17 @@
     },
     "notebook-notebooks-core-demos-demo-regression": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_regression.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-regression.json --inplace",
-      "completed_at": "2026-12-04T12:30:23.615986+00:00",
-      "completed_epoch": 1796387423.6159859,
+      "completed_at": "2026-12-12T13:28:46.642659+00:00",
+      "completed_epoch": 1797082126.6426597,
       "depends_on": [],
-      "elapsed_seconds": 91.469,
+      "elapsed_seconds": 51.453,
       "exit_code": 0,
-      "fingerprint": "cf73a4ab7745034e9ad875eb31a67ea437f8cfa52eec91368f5e7d56f38a77f1",
+      "fingerprint": "c413ff3273660ff11b2c0bd1b8120d5d0a8f9944eb48c7483ed4f81d0085be0b",
       "id": "notebook-notebooks-core-demos-demo-regression",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/core_demos/demo_regression.ipynb",
       "outputs": {
-        "notebooks/core_demos/demo_regression.ipynb": "df70220404af56eb1b9df98776358419988f0b054002fa3a4421d7c0604b9a60"
+        "notebooks/core_demos/demo_regression.ipynb": "815c0eb0de81f534cb5783f1358f894e45b0f746e3fc751633ca07f25b40145b"
       },
       "outputs_patterns": [
         "notebooks/core_demos/demo_regression.ipynb"
@@ -1165,17 +1165,17 @@
     },
     "notebook-notebooks-miscellaneous-demo-speeddating": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/miscellaneous/demo_speeddating.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-miscellaneous-demo-speeddating.json --inplace",
-      "completed_at": "2026-12-04T12:31:08.629681+00:00",
-      "completed_epoch": 1796387468.629681,
+      "completed_at": "2026-12-12T13:29:18.939285+00:00",
+      "completed_epoch": 1797082158.9392853,
       "depends_on": [],
-      "elapsed_seconds": 44.25,
+      "elapsed_seconds": 31.562,
       "exit_code": 0,
-      "fingerprint": "ce40dbe81c185f2bca029cf2521daa060578b8a8e6b8fedcd9c8da43ead26828",
+      "fingerprint": "1fba58f9c470d989f5df66e51a1f0312c9568fa59eedfe974db7cbc5c3b1817b",
       "id": "notebook-notebooks-miscellaneous-demo-speeddating",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/miscellaneous/demo_speeddating.ipynb",
       "outputs": {
-        "notebooks/miscellaneous/demo_speeddating.ipynb": "53d6775df02926a4afa9f052103c2f1404414faf80015e4a8f199e0ec16d607b"
+        "notebooks/miscellaneous/demo_speeddating.ipynb": "420df0d808b4ef661b1518ee38c438efbb38d7b3311e31816f5b17d105e19cab"
       },
       "outputs_patterns": [
         "notebooks/miscellaneous/demo_speeddating.ipynb"
@@ -1202,17 +1202,17 @@
     },
     "notebook-notebooks-miscellaneous-imbalanced-wrap": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/miscellaneous/imbalanced_wrap.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-miscellaneous-imbalanced-wrap.json --inplace",
-      "completed_at": "2026-12-04T12:31:32.869762+00:00",
-      "completed_epoch": 1796387492.8697627,
+      "completed_at": "2026-12-12T13:29:35.912755+00:00",
+      "completed_epoch": 1797082175.9127553,
       "depends_on": [],
-      "elapsed_seconds": 23.437,
+      "elapsed_seconds": 16.297,
       "exit_code": 0,
-      "fingerprint": "87108a9f775844479e8c30e0e478dc905e0bcdc345f674ec3e17cee80fac7e6e",
+      "fingerprint": "bb05418d075fba479eba9072525ef2dfc4a8f480e1a54110ee49da3d6b1aa0d9",
       "id": "notebook-notebooks-miscellaneous-imbalanced-wrap",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/miscellaneous/imbalanced_wrap.ipynb",
       "outputs": {
-        "notebooks/miscellaneous/imbalanced_wrap.ipynb": "09e47b6986ba5a20244749b0970602a7f87e1dcc7789fe217d84737172f4f508"
+        "notebooks/miscellaneous/imbalanced_wrap.ipynb": "0a6d61700b1ce97543b7d03b6b8004d2287ed637178a8c6134dbb6c78e58f1a5"
       },
       "outputs_patterns": [
         "notebooks/miscellaneous/imbalanced_wrap.ipynb"
@@ -1239,17 +1239,17 @@
     },
     "notebook-notebooks-miscellaneous-support-xgboost-lightgbm-catboost-issue-92": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-miscellaneous-support-xgboost-lightgbm-catboost-issue-92.json --inplace",
-      "completed_at": "2026-12-04T12:32:07.241820+00:00",
-      "completed_epoch": 1796387527.24182,
+      "completed_at": "2026-12-12T13:29:58.212069+00:00",
+      "completed_epoch": 1797082198.2120697,
       "depends_on": [],
-      "elapsed_seconds": 33.578,
+      "elapsed_seconds": 21.672,
       "exit_code": 0,
-      "fingerprint": "349891a03728158bc68bce1502176c0b11f68816827237c5e5f1c683439a1abb",
+      "fingerprint": "5b0b02ff5d1fb89b77bfd4540538d1df667298399ea643ca503f93fdbd87352e",
       "id": "notebook-notebooks-miscellaneous-support-xgboost-lightgbm-catboost-issue-92",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb",
       "outputs": {
-        "notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb": "7b282d4411506590dd9e823903a6ed1a296096198e337b46bd13d4dc404638c0"
+        "notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb": "b81e7c6d49966c3668125fe60bb3da452a84d3c3ac49794215d55898d0f57e8b"
       },
       "outputs_patterns": [
         "notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb"
@@ -1276,17 +1276,17 @@
     },
     "notebook-notebooks-paper-based-ensured": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/paper_based/ensured.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-paper-based-ensured.json --inplace",
-      "completed_at": "2026-12-04T12:32:59.413422+00:00",
-      "completed_epoch": 1796387579.4134228,
+      "completed_at": "2026-12-12T13:30:40.478576+00:00",
+      "completed_epoch": 1797082240.478577,
       "depends_on": [],
-      "elapsed_seconds": 51.344,
+      "elapsed_seconds": 41.578,
       "exit_code": 0,
-      "fingerprint": "02f716a114be3b18fa29c9f61e9caadc178c218a9c4e24be6fcba512284ca3f3",
+      "fingerprint": "8b4e85ba5a7493f1c2c9d5a3d0e23e68858c62f7ac3c7c249b97cf7edca57c7b",
       "id": "notebook-notebooks-paper-based-ensured",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/paper_based/ensured.ipynb",
       "outputs": {
-        "notebooks/paper_based/ensured.ipynb": "07bb1b647a4af569e2741b3ece7f2ba0f06e923c9030ecb62d4a55dfe92484fb"
+        "notebooks/paper_based/ensured.ipynb": "9688b21e329b74635283242720acd4727d8c823dd378f81af9c3be3581fca28e"
       },
       "outputs_patterns": [
         "notebooks/paper_based/ensured.ipynb"
@@ -1313,17 +1313,17 @@
     },
     "notebook-notebooks-quickstart": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/quickstart.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-quickstart.json --inplace",
-      "completed_at": "2026-12-04T12:23:51.910656+00:00",
-      "completed_epoch": 1796387031.910657,
+      "completed_at": "2026-12-12T13:24:05.547524+00:00",
+      "completed_epoch": 1797081845.5475242,
       "depends_on": [],
-      "elapsed_seconds": 73.375,
+      "elapsed_seconds": 48.516,
       "exit_code": 0,
-      "fingerprint": "d476b917cb275f675c09193a620e2cce08ca27430ed612e23043fee830326cec",
+      "fingerprint": "414e8cfec9fb6ea62392c79e0f5e49b5a68e396927d3b3f7b27b7901cb545cd7",
       "id": "notebook-notebooks-quickstart",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/quickstart.ipynb",
       "outputs": {
-        "notebooks/quickstart.ipynb": "abd3b7f8b05974aade633cc76fb6bf8d4dd1e320d22d7b56fdbce6d618f64997"
+        "notebooks/quickstart.ipynb": "daae65ee94e089555c645c2226fba55e280a2e343d5e154202b05cd9d50f22e0"
       },
       "outputs_patterns": [
         "notebooks/quickstart.ipynb"
@@ -1350,17 +1350,17 @@
     },
     "notebook-notebooks-quickstart-guarded": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/quickstart_guarded.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-quickstart-guarded.json --inplace",
-      "completed_at": "2026-12-04T12:24:57.995787+00:00",
-      "completed_epoch": 1796387097.9957876,
+      "completed_at": "2026-12-12T13:25:00.715227+00:00",
+      "completed_epoch": 1797081900.7152278,
       "depends_on": [],
-      "elapsed_seconds": 65.344,
+      "elapsed_seconds": 54.187,
       "exit_code": 0,
-      "fingerprint": "63517c786364e1da9dded8be80d977ea91503b1960f90c8fb1dcb07c46303764",
+      "fingerprint": "89e35af8bf66f148b30c226d04e02998ec35b0c838a57c781ceeb841efb42638",
       "id": "notebook-notebooks-quickstart-guarded",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/quickstart_guarded.ipynb",
       "outputs": {
-        "notebooks/quickstart_guarded.ipynb": "45b2cb9a03d92c8444c1265d20d913863fa32518c9228aa3c8851d5581649979"
+        "notebooks/quickstart_guarded.ipynb": "812350d4b81c658b340668b57674cf1d04fc135f4ced82bf4b30e1d9b7d0747e"
       },
       "outputs_patterns": [
         "notebooks/quickstart_guarded.ipynb"
@@ -1387,17 +1387,17 @@
     },
     "notebook-notebooks-quickstart-tiny": {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/quickstart_tiny.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-quickstart-tiny.json --inplace",
-      "completed_at": "2026-12-04T12:25:12.741664+00:00",
-      "completed_epoch": 1796387112.7416644,
+      "completed_at": "2026-12-12T13:25:12.002512+00:00",
+      "completed_epoch": 1797081912.0025127,
       "depends_on": [],
-      "elapsed_seconds": 13.937,
+      "elapsed_seconds": 10.563,
       "exit_code": 0,
-      "fingerprint": "a9346a57cd23fe0f00494febb2420a77ce8999d6bd8a479044a4c22737bd5564",
+      "fingerprint": "c0b75dde1464241459d6e52d3395966580a652fdb534f9e7fbcaa5c99c2633a9",
       "id": "notebook-notebooks-quickstart-tiny",
       "max_age_seconds": null,
       "name": "Notebook: notebooks/quickstart_tiny.ipynb",
       "outputs": {
-        "notebooks/quickstart_tiny.ipynb": "a0e57bfdeb7588d2a3d1cd24a55c188e76613c270edbf1bb0c01d5fd877a1b60"
+        "notebooks/quickstart_tiny.ipynb": "6c2fdf3e788cbf3df31e3583c759533aba2bfc009f56445d0355452250a104a1"
       },
       "outputs_patterns": [
         "notebooks/quickstart_tiny.ipynb"
@@ -1424,12 +1424,12 @@
     },
     "parameter-naming-ci-guard-removed-aliases": {
       "command": "python scripts/quality/check_parameter_naming.py --root src/calibrated_explanations --check",
-      "completed_at": "2026-12-04T11:58:23.522579+00:00",
-      "completed_epoch": 1796385503.5225794,
+      "completed_at": "2026-12-12T13:03:15.637991+00:00",
+      "completed_epoch": 1797080595.6379912,
       "depends_on": [],
-      "elapsed_seconds": 0.938,
+      "elapsed_seconds": 0.718,
       "exit_code": 0,
-      "fingerprint": "6003deba1c55d7dcf24d02c03c466187abb3c5ddcb037c52d5f68efc9099c228",
+      "fingerprint": "1763aec9033f1ab5b21d04121e2587b647afcd3aa7cde6b9caef547c2113b073",
       "id": "parameter-naming-ci-guard-removed-aliases",
       "max_age_seconds": null,
       "name": "Parameter naming CI guard (removed aliases)",
@@ -1450,14 +1450,14 @@
     },
     "per-module-coverage-gates": {
       "command": "python scripts/quality/check_coverage_gates.py coverage.xml",
-      "completed_at": "2026-12-04T12:22:37.767096+00:00",
-      "completed_epoch": 1796386957.7670963,
+      "completed_at": "2026-12-12T13:23:15.930642+00:00",
+      "completed_epoch": 1797081795.9306428,
       "depends_on": [
         "full-test-suite-with-coverage"
       ],
-      "elapsed_seconds": 0.359,
+      "elapsed_seconds": 0.266,
       "exit_code": 0,
-      "fingerprint": "235030013115ae98e8524c751c45cb312daa5e8ea22c33394383349853f8a058",
+      "fingerprint": "4de3a96bd5a8be0721f656440be9610d37b63e87aa19f7cb7abe8e50993206b8",
       "id": "per-module-coverage-gates",
       "max_age_seconds": null,
       "name": "Per-module coverage gates",
@@ -1479,14 +1479,14 @@
     },
     "perf-thresholds": {
       "command": "python scripts/perf/check_perf_micro.py tests/benchmarks/micro_current.json tests/benchmarks/perf_thresholds.json",
-      "completed_at": "2026-12-04T12:55:25.387461+00:00",
-      "completed_epoch": 1796388925.3874614,
+      "completed_at": "2026-12-12T13:45:22.146298+00:00",
+      "completed_epoch": 1797083122.1462986,
       "depends_on": [
         "micro-benchmark"
       ],
-      "elapsed_seconds": 0.235,
+      "elapsed_seconds": 0.297,
       "exit_code": 0,
-      "fingerprint": "c8950baf3306296221f70941aa65e32f1df595bfde09a5ffe61e07854ae277df",
+      "fingerprint": "dfa1215e131fa31758a51c5b3900c3824e9cad673019328323ed0a7e8fb42426",
       "id": "perf-thresholds",
       "max_age_seconds": null,
       "name": "Perf thresholds",
@@ -1508,12 +1508,12 @@
     },
     "pre-commit-hooks-without-a-direct-check": {
       "command": "SKIP=ci-policy-full-inventory,instruction-index-check,skills-check pre-commit run --all-files",
-      "completed_at": "2026-12-04T12:00:56.397891+00:00",
-      "completed_epoch": 1796385656.397891,
+      "completed_at": "2026-12-12T13:04:40.233253+00:00",
+      "completed_epoch": 1797080680.2332535,
       "depends_on": [],
-      "elapsed_seconds": 27.969,
+      "elapsed_seconds": 22.25,
       "exit_code": 0,
-      "fingerprint": "24bcba8c909abec373d0f11d4eddcee071550ef406c7f601b0ea42bfaef29d2e",
+      "fingerprint": "5ae51e573c31fb3d382bbac2b45a41f838ae8e5458ad6f3f7163f888ba559301",
       "id": "pre-commit-hooks-without-a-direct-check",
       "max_age_seconds": null,
       "name": "Pre-commit (hooks without a direct check)",
@@ -1534,12 +1534,12 @@
     },
     "private-member-scan": {
       "command": "python scripts/anti-pattern-analysis/scan_private_usage.py tests --check",
-      "completed_at": "2026-12-04T11:58:50.743551+00:00",
-      "completed_epoch": 1796385530.7435513,
+      "completed_at": "2026-12-12T13:03:31.863346+00:00",
+      "completed_epoch": 1797080611.8633466,
       "depends_on": [],
-      "elapsed_seconds": 2.14,
+      "elapsed_seconds": 1.281,
       "exit_code": 0,
-      "fingerprint": "cd439d81b968778e2a980fffb0637d4482956b003a738abd4f5e4d159493cce5",
+      "fingerprint": "a7251fb4daa3c9932a0a3f687a66c7072a2e9dfec1bf830e115d45a64bb2c551",
       "id": "private-member-scan",
       "max_age_seconds": null,
       "name": "Private-member scan",
@@ -1560,12 +1560,12 @@
     },
     "public-api-snapshot": {
       "command": "python scripts/quality/snapshot_public_api.py --output-dir reports/api",
-      "completed_at": "2026-12-04T12:55:27.182044+00:00",
-      "completed_epoch": 1796388927.1820445,
+      "completed_at": "2026-12-12T13:45:24.294687+00:00",
+      "completed_epoch": 1797083124.294687,
       "depends_on": [],
-      "elapsed_seconds": 0.391,
+      "elapsed_seconds": 0.421,
       "exit_code": 0,
-      "fingerprint": "5863be8458223eac3669756dcf5f5a1d371eb68d3a73e124d6aaf153c3616f03",
+      "fingerprint": "b628fb4f8d6b48559d26441504ece438c6eec56920dc1911c7f6b5709e19da8e",
       "id": "public-api-snapshot",
       "max_age_seconds": null,
       "name": "Public API snapshot",
@@ -1586,12 +1586,12 @@
     },
     "pydocstyle-std-002-baseline": {
       "command": "python -m pydocstyle src tests",
-      "completed_at": "2026-12-04T12:00:27.348207+00:00",
-      "completed_epoch": 1796385627.3482075,
+      "completed_at": "2026-12-12T13:04:17.168306+00:00",
+      "completed_epoch": 1797080657.168306,
       "depends_on": [],
-      "elapsed_seconds": 12.031,
+      "elapsed_seconds": 9.407,
       "exit_code": 0,
-      "fingerprint": "3780fccd99865a143b2e0e3da4e01e391ee6715beaeecbc9594168eaeae0157d",
+      "fingerprint": "73bb43626def7f931da3fb25b93e3065ea66a8f3f204fbe690c64cc05e512ac5",
       "id": "pydocstyle-std-002-baseline",
       "max_age_seconds": null,
       "name": "pydocstyle (STD-002 baseline)",
@@ -1612,12 +1612,12 @@
     },
     "raw-evidence-structural-validation": {
       "command": "python scripts/generate_tif_evidence.py --validate-existing",
-      "completed_at": "2026-12-04T11:59:50.929645+00:00",
-      "completed_epoch": 1796385590.9296453,
+      "completed_at": "2026-12-12T13:03:56.928949+00:00",
+      "completed_epoch": 1797080636.9289489,
       "depends_on": [],
-      "elapsed_seconds": 0.641,
+      "elapsed_seconds": 0.562,
       "exit_code": 0,
-      "fingerprint": "f72385e4290575976d7d71f42518f42bdfe8ad27dd75724396e3747f6beda685",
+      "fingerprint": "4d7016cdad36259fde5942b4a0ccb40a17fdd84dbc892c7cd90d0b810e851c3c",
       "id": "raw-evidence-structural-validation",
       "max_age_seconds": null,
       "name": "Raw evidence structural validation",
@@ -1639,14 +1639,14 @@
     },
     "release-artifact-validation": {
       "command": "python scripts/local_checks.py --release-action twine-check",
-      "completed_at": "2026-12-04T12:03:11.180806+00:00",
-      "completed_epoch": 1796385791.1808066,
+      "completed_at": "2026-12-12T13:06:21.400785+00:00",
+      "completed_epoch": 1797080781.4007854,
       "depends_on": [
         "release-packaging-build"
       ],
-      "elapsed_seconds": 3.407,
+      "elapsed_seconds": 1.594,
       "exit_code": 0,
-      "fingerprint": "445ef68a6d99af40fd47bdb39218e6fb6df3292c1ec3561c8906b033539e04aa",
+      "fingerprint": "945cf4a9664a7f8586c39cb927ac560162c9022b623055bb815b7a9d4ff81352",
       "id": "release-artifact-validation",
       "max_age_seconds": null,
       "name": "Release artifact validation",
@@ -1665,14 +1665,14 @@
     },
     "release-packaging-artifact-smoke": {
       "command": "python scripts/quality/check_packaging_artifacts.py --clean-dist --report reports/packaging/license_artifact_check.json",
-      "completed_at": "2026-12-04T12:03:07.056341+00:00",
-      "completed_epoch": 1796385787.056341,
+      "completed_at": "2026-12-12T13:06:19.099725+00:00",
+      "completed_epoch": 1797080779.0997252,
       "depends_on": [
         "release-packaging-build"
       ],
-      "elapsed_seconds": 0.438,
+      "elapsed_seconds": 0.375,
       "exit_code": 0,
-      "fingerprint": "825f3a5506a5c7578eb64c564b1a7c1a54d2c76eb3c81a5b1870ab65c7acc22c",
+      "fingerprint": "5f5ec1bc391376b6aee4c17cd4674d6237d42890a7f3c57e26c388b862141731",
       "id": "release-packaging-artifact-smoke",
       "max_age_seconds": null,
       "name": "Release packaging artifact smoke",
@@ -1693,18 +1693,18 @@
     },
     "release-packaging-build": {
       "command": "python scripts/local_checks.py --release-action build",
-      "completed_at": "2026-12-04T12:03:05.932034+00:00",
-      "completed_epoch": 1796385785.9320347,
+      "completed_at": "2026-12-12T13:06:18.047393+00:00",
+      "completed_epoch": 1797080778.0473936,
       "depends_on": [],
-      "elapsed_seconds": 34.796,
+      "elapsed_seconds": 27.796,
       "exit_code": 0,
-      "fingerprint": "126789a21963de8eaaef0979cc97ddc83a14d6d9d3b30b80d92ce99123d394fd",
+      "fingerprint": "3e65d4fda952c7a2cca8904fe87c2f987a754b96de60945d6e1ad84e6e061c6e",
       "id": "release-packaging-build",
       "max_age_seconds": null,
       "name": "Release packaging build",
       "outputs": {
-        "dist/calibrated_explanations-1.1.2-py3-none-any.whl": "57ad57dc5430d0670906fb1d9c09d72c9a1ea74cb5095a17ce745b8a014c16e5",
-        "dist/calibrated_explanations-1.1.2.tar.gz": "f8e239652c80295db606c3123383aec345cbdc8bd413cebe7b50e1a4bccff72b"
+        "dist/calibrated_explanations-1.1.3-py3-none-any.whl": "76e0f3a80552190c901d156ddc32c52a48d99ffece9b03e2aa7b6d57f29353d8",
+        "dist/calibrated_explanations-1.1.3.tar.gz": "e18f907e07a693c6c28e192552784b0f49d56837fc6d1d13609189dbb928b99e"
       },
       "outputs_patterns": [
         "dist/*.whl",
@@ -1726,12 +1726,12 @@
     },
     "release-profile-meta-test-guard": {
       "command": "python scripts/quality/check_no_release_profile_meta_tests.py --report reports/quality/meta_test_guard.json",
-      "completed_at": "2026-12-04T11:58:30.288568+00:00",
-      "completed_epoch": 1796385510.2885685,
+      "completed_at": "2026-12-12T13:03:18.576392+00:00",
+      "completed_epoch": 1797080598.5763922,
       "depends_on": [],
-      "elapsed_seconds": 3.015,
+      "elapsed_seconds": 0.937,
       "exit_code": 0,
-      "fingerprint": "eec77ed6c7e4b9ed646dda7318b933a7cb8e77c8d5df25b6ebe4db31473ece7d",
+      "fingerprint": "6b2b35d4e26aa0bcf2203b93e27ef5faf72b09fe35f2fc293b737f33fdb41800",
       "id": "release-profile-meta-test-guard",
       "max_age_seconds": null,
       "name": "Release-profile meta-test guard",
@@ -1751,15 +1751,15 @@
       "status": "passed"
     },
     "release-wheel-smoke": {
-      "command": "python scripts/local_checks.py --release-action wheel-smoke --release-version 1.1.2",
-      "completed_at": "2026-12-04T12:06:14.152014+00:00",
-      "completed_epoch": 1796385974.1520145,
+      "command": "python scripts/local_checks.py --release-action wheel-smoke --release-version 1.1.3",
+      "completed_at": "2026-12-12T13:08:26.906779+00:00",
+      "completed_epoch": 1797080906.9067798,
       "depends_on": [
         "release-packaging-build"
       ],
-      "elapsed_seconds": 182.297,
+      "elapsed_seconds": 124.813,
       "exit_code": 0,
-      "fingerprint": "d81a9f59d8863a907ae230a65184d177c62c74a890d6d8343751d8d4481f9bef",
+      "fingerprint": "6a1264a0d21833f692b0148a9e6ab3544780762dc3ab6999cc47c608050b4378",
       "id": "release-wheel-smoke",
       "max_age_seconds": null,
       "name": "Release wheel smoke",
@@ -1778,12 +1778,12 @@
     },
     "ruff-check-full-repository": {
       "command": "python -m ruff check --extend-exclude *.ipynb,*.md .",
-      "completed_at": "2026-12-04T11:57:53.189757+00:00",
-      "completed_epoch": 1796385473.189757,
+      "completed_at": "2026-12-12T13:03:01.705934+00:00",
+      "completed_epoch": 1797080581.7059345,
       "depends_on": [],
-      "elapsed_seconds": 0.515,
+      "elapsed_seconds": 0.375,
       "exit_code": 0,
-      "fingerprint": "a9b868a03d9990949c659dc505db53a9f8d1eb009b689add587deea0d367451c",
+      "fingerprint": "8f9ffa2afd2e4ff0f444ff2d55931b3deb4f663e6e1f1a9c9cb6b3675478056e",
       "id": "ruff-check-full-repository",
       "max_age_seconds": null,
       "name": "Ruff check (full repository)",
@@ -1804,12 +1804,12 @@
     },
     "ruff-format-check-full-repository": {
       "command": "python -m ruff format --check --extend-exclude *.ipynb,*.md .",
-      "completed_at": "2026-12-04T11:57:54.522632+00:00",
-      "completed_epoch": 1796385474.522633,
+      "completed_at": "2026-12-12T13:03:02.916730+00:00",
+      "completed_epoch": 1797080582.9167306,
       "depends_on": [],
-      "elapsed_seconds": 0.437,
+      "elapsed_seconds": 0.343,
       "exit_code": 0,
-      "fingerprint": "2a0faa339319b7c06147bc4b74a1dcdfc0f01bebca579a3aca2c738e4f78746e",
+      "fingerprint": "6e416943394e94ec5856a91bd604a6f0c9902f1b0dae2b703a17f052b9d47089",
       "id": "ruff-format-check-full-repository",
       "max_age_seconds": null,
       "name": "Ruff format check (full repository)",
@@ -1830,12 +1830,12 @@
     },
     "ruff-naming-enforcement-std-001": {
       "command": "python -m ruff check --select N",
-      "completed_at": "2026-12-04T11:57:55.793474+00:00",
-      "completed_epoch": 1796385475.793475,
+      "completed_at": "2026-12-12T13:03:04.146409+00:00",
+      "completed_epoch": 1797080584.1464095,
       "depends_on": [],
-      "elapsed_seconds": 0.421,
+      "elapsed_seconds": 0.343,
       "exit_code": 0,
-      "fingerprint": "9fc288da64c8322c6f2fe8f26448ae35fc2ff26761f254026ae23b0f6bc381c3",
+      "fingerprint": "2fc3acaaaa102358b31d462d7ef124f8a394d8345ea2f241bf53d5acea1919a1",
       "id": "ruff-naming-enforcement-std-001",
       "max_age_seconds": null,
       "name": "Ruff naming enforcement (STD-001)",
@@ -1856,12 +1856,12 @@
     },
     "skill-package-consistency": {
       "command": "python scripts/quality/sync_skill_packages.py --check",
-      "completed_at": "2026-12-04T11:58:59.096721+00:00",
-      "completed_epoch": 1796385539.0967214,
+      "completed_at": "2026-12-12T13:03:34.276564+00:00",
+      "completed_epoch": 1797080614.2765648,
       "depends_on": [],
-      "elapsed_seconds": 3.969,
+      "elapsed_seconds": 0.469,
       "exit_code": 0,
-      "fingerprint": "4bedc72708fccff876c56f9058c35fbf749d07e8595dbc57461b28794685b1ec",
+      "fingerprint": "da703ecbb719030ccee78de7346a1675259bd48749807fdd7101ebf75ae65494",
       "id": "skill-package-consistency",
       "max_age_seconds": null,
       "name": "Skill package consistency",
@@ -1882,12 +1882,12 @@
     },
     "std-001-nomenclature-enforcement": {
       "command": "python scripts/quality/check_std001_nomenclature.py --root src/calibrated_explanations --report reports/nomenclature_violation_inventory.json --check",
-      "completed_at": "2026-12-04T11:58:44.321101+00:00",
-      "completed_epoch": 1796385524.321102,
+      "completed_at": "2026-12-12T13:03:27.671341+00:00",
+      "completed_epoch": 1797080607.671341,
       "depends_on": [],
-      "elapsed_seconds": 1.937,
+      "elapsed_seconds": 1.156,
       "exit_code": 0,
-      "fingerprint": "bff302e768dc669c2b2a3c72ccc4ca700d6e92b025192a7310a583549c331096",
+      "fingerprint": "1ecef3bffdd697c1d36690d9d9e81a206bc5d304c66253720f9c9b7431a6c240",
       "id": "std-001-nomenclature-enforcement",
       "max_age_seconds": null,
       "name": "STD-001 nomenclature enforcement",
@@ -1908,12 +1908,12 @@
     },
     "std-005-logger-domain-enforcement": {
       "command": "python scripts/quality/check_logging_domains.py --root src/calibrated_explanations --report reports/quality/logging_domain_report.json",
-      "completed_at": "2026-12-04T11:58:33.047523+00:00",
-      "completed_epoch": 1796385513.0475235,
+      "completed_at": "2026-12-12T13:03:20.352676+00:00",
+      "completed_epoch": 1797080600.3526764,
       "depends_on": [],
-      "elapsed_seconds": 1.547,
+      "elapsed_seconds": 0.938,
       "exit_code": 0,
-      "fingerprint": "a0019c133f87ef124c0ffbdb8e575444808d7bef8a6692c69c55ecaade71def4",
+      "fingerprint": "dbcedd014b3356578479ed14140d16abc47dca9fc8f04ad69789ff8221b96128",
       "id": "std-005-logger-domain-enforcement",
       "max_age_seconds": null,
       "name": "STD-005 logger domain enforcement",
@@ -1934,12 +1934,12 @@
     },
     "strict-docs-build": {
       "command": "python -m sphinx -W --keep-going -E -b html -D nbsphinx_execute=never docs docs/_build/html",
-      "completed_at": "2026-12-04T12:56:15.537275+00:00",
-      "completed_epoch": 1796388975.5372758,
+      "completed_at": "2026-12-12T13:46:18.324863+00:00",
+      "completed_epoch": 1797083178.3248634,
       "depends_on": [],
-      "elapsed_seconds": 47.656,
+      "elapsed_seconds": 53.141,
       "exit_code": 0,
-      "fingerprint": "86d75d703745c4d503c2435359011449c59b9ca009b7829bfbc8c5cf4bc64ae9",
+      "fingerprint": "f7717d8457d49d80be2d50c58c873674b160af2579ba4955a2622ba4e242a734",
       "id": "strict-docs-build",
       "max_age_seconds": null,
       "name": "Strict docs build",
@@ -1962,12 +1962,12 @@
     },
     "version-alignment": {
       "command": "python scripts/quality/check_version_alignment.py --check --allow-normalized",
-      "completed_at": "2026-12-04T11:57:51.633749+00:00",
-      "completed_epoch": 1796385471.6337497,
+      "completed_at": "2026-12-12T13:03:00.452720+00:00",
+      "completed_epoch": 1797080580.4527204,
       "depends_on": [],
-      "elapsed_seconds": 0.766,
+      "elapsed_seconds": 0.422,
       "exit_code": 0,
-      "fingerprint": "59c8de30a62ea46e333679773442d9aaef3d0830d21ed89b827895c9fc43d6c2",
+      "fingerprint": "542565606957414ccfc0d1a20b2b442d4e4f10c5e2113c3b6f99e1662bdbe79d",
       "id": "version-alignment",
       "max_age_seconds": null,
       "name": "Version alignment",
@@ -1988,12 +1988,12 @@
     },
     "warning-policy": {
       "command": "python scripts/quality/check_warning_policy.py --check --report reports/quality/warning_policy.json",
-      "completed_at": "2026-12-04T11:59:10.461718+00:00",
-      "completed_epoch": 1796385550.4617186,
+      "completed_at": "2026-12-12T13:03:39.611409+00:00",
+      "completed_epoch": 1797080619.6114094,
       "depends_on": [],
-      "elapsed_seconds": 1.172,
+      "elapsed_seconds": 0.906,
       "exit_code": 0,
-      "fingerprint": "bb6eda6eca05876c03ad66f1dc6a8e15505e8f5d44be0cb96c5afb7da480d7ee",
+      "fingerprint": "b0e76b6a270bce73a8491468d2b64a7e1a62ce540a7a32eee70cf4da22db3736",
       "id": "warning-policy",
       "max_age_seconds": null,
       "name": "Warning policy",
@@ -2015,9 +2015,9 @@
   },
   "exit_status": 0,
   "forced": false,
-  "generated_at": "2026-12-04T12:56:24.366070+00:00",
-  "git_status_porcelain": "M CHANGELOG.md\n M CITATION.cff\n M METADATA.json\n M docs/citing.md\n M notebooks/advanced/demo_conditional.ipynb\n M notebooks/advanced/demo_config_management.ipynb\n M notebooks/advanced/demo_narrative_explanations.ipynb\n M notebooks/advanced/demo_plugin_wiring.ipynb\n M notebooks/advanced/demo_reject.ipynb\n M notebooks/advanced/demo_under_the_hood.ipynb\n M notebooks/advanced/fast_feature_filtering_demo.ipynb\n M notebooks/core_demos/demo_binary_classification.ipynb\n M notebooks/core_demos/demo_multiclass_glass.ipynb\n M notebooks/core_demos/demo_probabilistic_regression.ipynb\n M notebooks/core_demos/demo_regression.ipynb\n M notebooks/miscellaneous/demo_speeddating.ipynb\n M notebooks/miscellaneous/imbalanced_wrap.ipynb\n M notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb\n M notebooks/paper_based/ensured.ipynb\n M notebooks/quickstart.ipynb\n M notebooks/quickstart_guarded.ipynb\n M notebooks/quickstart_tiny.ipynb\n M pyproject.toml\n M reports/anti-pattern-analysis/test_helper_wrapper_report.json\n M reports/anti-pattern-analysis/test_quality_report.json\n M reports/config_manager_usage_report.json\n M reports/deprecations/active_deprecations_check.json\n M reports/local_checks/release_preflight_report.json\n M reports/marker-hygiene/marker_hygiene_report.json\n M reports/packaging/license_artifact_check.json\n M reports/quality/config_manager_usage_report.json\n M reports/quality/logging_domain_report.json\n M reports/quality/no_local_paths_report.json\n M reports/quality/warning_policy.json\n M reports/trust_mutation_inventory.json\n M src/calibrated_explanations/__init__.py\n?? reports/api/api_public_20261204_125526.txt\n?? reports/verification/CE-EVID-EXPL-001-20261204.json\n?? reports/verification/CE-EVID-EXPL-CONJ-001-20261204.json\n?? reports/verification/CE-EVID-FILTER-001-20261204.json\n?? reports/verification/CE-EVID-GUARD-001-20261204.json\n?? reports/verification/CE-EVID-MOND-001-20261204.json\n?? reports/verification/CE-EVID-NARR-001-20261204.json\n?? reports/verification/CE-EVID-PRED-001-20261204.json\n?? reports/verification/CE-EVID-PRED-CLASS-001-20261204.json\n?? reports/verification/CE-EVID-PRED-PROB-001-20261204.json\n?? reports/verification/CE-EVID-PRED-PROB-002-20261204.json\n?? reports/verification/CE-EVID-REJECT-001-20261204.json\n?? reports/verification/CE-EVID-VIZ-001-20261204.json",
-  "head_sha": "7679a9e5d4be1c9227b591a28b279db1496362cc",
+  "generated_at": "2026-12-12T13:46:27.665167+00:00",
+  "git_status_porcelain": "M CHANGELOG.md\n M CITATION.cff\n M METADATA.json\n M docs/citing.md\n M notebooks/advanced/demo_conditional.ipynb\n M notebooks/advanced/demo_config_management.ipynb\n M notebooks/advanced/demo_narrative_explanations.ipynb\n M notebooks/advanced/demo_plugin_wiring.ipynb\n M notebooks/advanced/demo_reject.ipynb\n M notebooks/advanced/demo_under_the_hood.ipynb\n M notebooks/advanced/fast_feature_filtering_demo.ipynb\n M notebooks/core_demos/demo_binary_classification.ipynb\n M notebooks/core_demos/demo_multiclass_glass.ipynb\n M notebooks/core_demos/demo_probabilistic_regression.ipynb\n M notebooks/core_demos/demo_regression.ipynb\n M notebooks/miscellaneous/demo_speeddating.ipynb\n M notebooks/miscellaneous/imbalanced_wrap.ipynb\n M notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb\n M notebooks/paper_based/ensured.ipynb\n M notebooks/quickstart.ipynb\n M notebooks/quickstart_guarded.ipynb\n M notebooks/quickstart_tiny.ipynb\n M pyproject.toml\n M reports/anti-pattern-analysis/test_helper_wrapper_report.json\n M reports/anti-pattern-analysis/test_quality_report.json\n M reports/config_manager_usage_report.json\n M reports/deprecations/active_deprecations_check.json\n M reports/local_checks/release_preflight_report.json\n M reports/marker-hygiene/marker_hygiene_report.json\n M reports/packaging/license_artifact_check.json\n M reports/quality/config_manager_usage_report.json\n M reports/quality/logging_domain_report.json\n M reports/quality/no_local_paths_report.json\n M reports/trust_mutation_inventory.json\n M src/calibrated_explanations/__init__.py\n?? development/current-work/\n?? reports/api/api_public_20261212_134523.txt\n?? reports/verification/CE-EVID-EXPL-001-20261212.json\n?? reports/verification/CE-EVID-EXPL-CONJ-001-20261212.json\n?? reports/verification/CE-EVID-FILTER-001-20261212.json\n?? reports/verification/CE-EVID-GUARD-001-20261212.json\n?? reports/verification/CE-EVID-MOND-001-20261212.json\n?? reports/verification/CE-EVID-NARR-001-20261212.json\n?? reports/verification/CE-EVID-PRED-001-20261212.json\n?? reports/verification/CE-EVID-PRED-CLASS-001-20261212.json\n?? reports/verification/CE-EVID-PRED-PROB-001-20261212.json\n?? reports/verification/CE-EVID-PRED-PROB-002-20261212.json\n?? reports/verification/CE-EVID-REJECT-001-20261212.json\n?? reports/verification/CE-EVID-VIZ-001-20261212.json",
+  "head_sha": "f9b9e0aeff4b04b21dd221e58c2c502bc8219dda",
   "included_work": [
     {
       "id": "T1",
@@ -2034,7 +2034,7 @@
     13
   ],
   "parse_errors": [],
-  "plan_path": "development/current-work/v1.1.2_plan.md",
+  "plan_path": "development/current-work/v1.1.3_plan.md",
   "platform": "Windows",
   "postcommit_release_steps": [
     14,
@@ -2051,9 +2051,9 @@
     "METADATA.json",
     "CHANGELOG.md"
   ],
-  "pyproject_version": "1.1.2",
+  "pyproject_version": "1.1.3",
   "python_version": "3.11.9",
-  "release_version": "1.1.2",
+  "release_version": "1.1.3",
   "required_checks": [
     "editable-install-release-tree",
     "editable-install-version-smoke",
@@ -2126,20 +2126,20 @@
   "schema_version": 2,
   "steps": [
     {
-      "command": "parse development/current-work/v1.1.2_plan.md release gate summary",
-      "elapsed_seconds": 0.094,
+      "command": "parse development/current-work/v1.1.3_plan.md release gate summary",
+      "elapsed_seconds": 0.141,
       "exit_code": 0,
       "name": "Release readiness guard"
     },
     {
-      "command": "prepare release.md files for v1.1.2 (2026-12-04)",
-      "elapsed_seconds": 0.094,
+      "command": "prepare release.md files for v1.1.3 (2026-12-12)",
+      "elapsed_seconds": 0.078,
       "exit_code": 0,
       "name": "Release file preparation"
     },
     {
       "command": "python -m pip install -e .[dev]",
-      "elapsed_seconds": 17.438,
+      "elapsed_seconds": 15.875,
       "exit_code": 0,
       "id": "editable-install-release-tree",
       "name": "Editable install (release tree)",
@@ -2147,8 +2147,8 @@
       "reused": false
     },
     {
-      "command": "python -c import sys, importlib.metadata as md; from pathlib import Path; import calibrated_explanations as ce; expected = '1.1.2'; actual = ce.__version__; installed = md.version('calibrated-explanations'); assert actual == expected, f'Imported version mismatch: {actual!r} != {expected!r}'; assert installed == expected, f'Installed distribution version mismatch: {installed!r} != {expected!r}'; print(actual)",
-      "elapsed_seconds": 0.828,
+      "command": "python -c import sys, importlib.metadata as md; from pathlib import Path; import calibrated_explanations as ce; expected = '1.1.3'; actual = ce.__version__; installed = md.version('calibrated-explanations'); assert actual == expected, f'Imported version mismatch: {actual!r} != {expected!r}'; assert installed == expected, f'Installed distribution version mismatch: {installed!r} != {expected!r}'; print(actual)",
+      "elapsed_seconds": 0.375,
       "exit_code": 0,
       "id": "editable-install-version-smoke",
       "name": "Editable install version smoke",
@@ -2157,7 +2157,7 @@
     },
     {
       "command": "python scripts/quality/check_version_alignment.py --check --allow-normalized",
-      "elapsed_seconds": 0.766,
+      "elapsed_seconds": 0.422,
       "exit_code": 0,
       "id": "version-alignment",
       "name": "Version alignment",
@@ -2166,7 +2166,7 @@
     },
     {
       "command": "python -m ruff check --extend-exclude *.ipynb,*.md .",
-      "elapsed_seconds": 0.515,
+      "elapsed_seconds": 0.375,
       "exit_code": 0,
       "id": "ruff-check-full-repository",
       "name": "Ruff check (full repository)",
@@ -2175,7 +2175,7 @@
     },
     {
       "command": "python -m ruff format --check --extend-exclude *.ipynb,*.md .",
-      "elapsed_seconds": 0.437,
+      "elapsed_seconds": 0.343,
       "exit_code": 0,
       "id": "ruff-format-check-full-repository",
       "name": "Ruff format check (full repository)",
@@ -2184,7 +2184,7 @@
     },
     {
       "command": "python -m ruff check --select N",
-      "elapsed_seconds": 0.421,
+      "elapsed_seconds": 0.343,
       "exit_code": 0,
       "id": "ruff-naming-enforcement-std-001",
       "name": "Ruff naming enforcement (STD-001)",
@@ -2193,7 +2193,7 @@
     },
     {
       "command": "python scripts/quality/check_marker_hygiene.py --check --report reports/marker-hygiene/marker_hygiene_report.json --baseline .github/marker-hygiene-baseline.json",
-      "elapsed_seconds": 8.953,
+      "elapsed_seconds": 1.5,
       "exit_code": 0,
       "id": "adr-030-marker-hygiene",
       "name": "ADR-030 marker hygiene",
@@ -2202,7 +2202,7 @@
     },
     {
       "command": "python scripts/quality/validate_ci_policy.py --full-inventory",
-      "elapsed_seconds": 0.563,
+      "elapsed_seconds": 0.266,
       "exit_code": 0,
       "id": "ci-policy-full-inventory",
       "name": "CI policy (full inventory)",
@@ -2211,7 +2211,7 @@
     },
     {
       "command": "python -c import subprocess, sys; out = subprocess.run(['git', 'ls-files', 'evaluation'], capture_output=True, text=True, check=True).stdout; bad = [line for line in out.splitlines() if line and not line.endswith('README.md')]; print('\\n'.join(bad)); sys.exit(1 if bad else 0)",
-      "elapsed_seconds": 0.375,
+      "elapsed_seconds": 0.359,
       "exit_code": 0,
       "id": "evaluation-freeze-guard-tracked-files",
       "name": "evaluation/ freeze guard (tracked files)",
@@ -2220,7 +2220,7 @@
     },
     {
       "command": "python scripts/local_checks.py --deprecation-ledger",
-      "elapsed_seconds": 0.437,
+      "elapsed_seconds": 0.344,
       "exit_code": 0,
       "id": "deprecation-ledger-gate-adr-011",
       "name": "Deprecation ledger gate (ADR-011)",
@@ -2229,7 +2229,7 @@
     },
     {
       "command": "python scripts/quality/check_agent_instruction_consistency.py",
-      "elapsed_seconds": 1.875,
+      "elapsed_seconds": 0.359,
       "exit_code": 0,
       "id": "agent-instruction-consistency",
       "name": "Agent instruction consistency",
@@ -2238,7 +2238,7 @@
     },
     {
       "command": "python scripts/quality/check_docstring_coverage.py --fail-under 94.0",
-      "elapsed_seconds": 4.844,
+      "elapsed_seconds": 0.609,
       "exit_code": 0,
       "id": "docstring-coverage",
       "name": "Docstring coverage",
@@ -2247,7 +2247,7 @@
     },
     {
       "command": "python scripts/quality/check_adr002_compliance.py",
-      "elapsed_seconds": 1.484,
+      "elapsed_seconds": 0.75,
       "exit_code": 0,
       "id": "adr-002-compliance-check",
       "name": "ADR-002 compliance check",
@@ -2256,7 +2256,7 @@
     },
     {
       "command": "python scripts/quality/check_parameter_naming.py --root src/calibrated_explanations --check",
-      "elapsed_seconds": 0.938,
+      "elapsed_seconds": 0.718,
       "exit_code": 0,
       "id": "parameter-naming-ci-guard-removed-aliases",
       "name": "Parameter naming CI guard (removed aliases)",
@@ -2265,7 +2265,7 @@
     },
     {
       "command": "python scripts/quality/audit_notebook_api.py notebooks --json artifacts/notebook_audit.json",
-      "elapsed_seconds": 0.938,
+      "elapsed_seconds": 0.328,
       "exit_code": 0,
       "id": "notebook-audit",
       "name": "Notebook audit",
@@ -2274,7 +2274,7 @@
     },
     {
       "command": "python scripts/quality/check_no_release_profile_meta_tests.py --report reports/quality/meta_test_guard.json",
-      "elapsed_seconds": 3.015,
+      "elapsed_seconds": 0.937,
       "exit_code": 0,
       "id": "release-profile-meta-test-guard",
       "name": "Release-profile meta-test guard",
@@ -2283,7 +2283,7 @@
     },
     {
       "command": "python scripts/quality/check_logging_domains.py --root src/calibrated_explanations --report reports/quality/logging_domain_report.json",
-      "elapsed_seconds": 1.547,
+      "elapsed_seconds": 0.938,
       "exit_code": 0,
       "id": "std-005-logger-domain-enforcement",
       "name": "STD-005 logger domain enforcement",
@@ -2292,7 +2292,7 @@
     },
     {
       "command": "python scripts/quality/check_no_test_helper_exports.py --root src/calibrated_explanations --report reports/anti-pattern-analysis/test_helper_wrapper_report.json",
-      "elapsed_seconds": 1.641,
+      "elapsed_seconds": 0.953,
       "exit_code": 0,
       "id": "adr-030-test-helper-export-guard",
       "name": "ADR-030 test-helper export guard",
@@ -2301,7 +2301,7 @@
     },
     {
       "command": "python scripts/quality/check_trust_mutation_primitive.py --root src/calibrated_explanations --report reports/trust_mutation_inventory.json --check",
-      "elapsed_seconds": 1.547,
+      "elapsed_seconds": 0.953,
       "exit_code": 0,
       "id": "adr-006-trust-mutation-primitive-guard",
       "name": "ADR-006 trust-mutation primitive guard",
@@ -2310,7 +2310,7 @@
     },
     {
       "command": "python scripts/quality/check_import_graph.py",
-      "elapsed_seconds": 1.656,
+      "elapsed_seconds": 1.047,
       "exit_code": 0,
       "id": "adr-001-boundary-check",
       "name": "ADR-001 boundary check",
@@ -2319,7 +2319,7 @@
     },
     {
       "command": "python scripts/quality/check_std001_nomenclature.py --root src/calibrated_explanations --report reports/nomenclature_violation_inventory.json --check",
-      "elapsed_seconds": 1.937,
+      "elapsed_seconds": 1.156,
       "exit_code": 0,
       "id": "std-001-nomenclature-enforcement",
       "name": "STD-001 nomenclature enforcement",
@@ -2328,7 +2328,7 @@
     },
     {
       "command": "python scripts/quality/check_config_manager_usage.py --root src/calibrated_explanations --scope runtime --report reports/quality/config_manager_usage_report.json --check",
-      "elapsed_seconds": 2.0,
+      "elapsed_seconds": 1.203,
       "exit_code": 0,
       "id": "adr-034-configmanager-usage-guard",
       "name": "ADR-034 ConfigManager usage guard",
@@ -2337,7 +2337,7 @@
     },
     {
       "command": "python scripts/anti-pattern-analysis/scan_private_usage.py tests --check",
-      "elapsed_seconds": 2.14,
+      "elapsed_seconds": 1.281,
       "exit_code": 0,
       "id": "private-member-scan",
       "name": "Private-member scan",
@@ -2346,7 +2346,7 @@
     },
     {
       "command": "python scripts/quality/sync_instruction_indexes.py --check",
-      "elapsed_seconds": 1.938,
+      "elapsed_seconds": 0.312,
       "exit_code": 0,
       "id": "instruction-index-consistency",
       "name": "Instruction index consistency",
@@ -2355,7 +2355,7 @@
     },
     {
       "command": "python scripts/quality/sync_skill_packages.py --check",
-      "elapsed_seconds": 3.969,
+      "elapsed_seconds": 0.469,
       "exit_code": 0,
       "id": "skill-package-consistency",
       "name": "Skill package consistency",
@@ -2364,7 +2364,7 @@
     },
     {
       "command": "python scripts/anti-pattern-analysis/detect_test_anti_patterns.py --tests-dir tests --check --output reports/anti-pattern-analysis/test_anti_pattern_report.csv --report reports/anti-pattern-analysis/test_quality_report.json --baseline .github/test-quality-baseline.json",
-      "elapsed_seconds": 7.625,
+      "elapsed_seconds": 2.844,
       "exit_code": 0,
       "id": "adr-030-anti-pattern-detector",
       "name": "ADR-030 anti-pattern detector",
@@ -2373,7 +2373,7 @@
     },
     {
       "command": "python scripts/quality/check_warning_policy.py --check --report reports/quality/warning_policy.json",
-      "elapsed_seconds": 1.172,
+      "elapsed_seconds": 0.906,
       "exit_code": 0,
       "id": "warning-policy",
       "name": "Warning policy",
@@ -2382,7 +2382,7 @@
     },
     {
       "command": "python -m nbqa ruff notebooks --select N",
-      "elapsed_seconds": 4.844,
+      "elapsed_seconds": 3.578,
       "exit_code": 0,
       "id": "notebook-naming-lint-std-002-notebooks",
       "name": "Notebook naming lint (STD-002 notebooks)",
@@ -2391,7 +2391,7 @@
     },
     {
       "command": "python scripts/generate_tif_evidence.py --check-current",
-      "elapsed_seconds": 23.734,
+      "elapsed_seconds": 8.813,
       "exit_code": 0,
       "id": "capability-evidence-refresh",
       "name": "Capability evidence refresh",
@@ -2400,7 +2400,7 @@
     },
     {
       "command": "python scripts/quality/validate_capability_chain.py --check",
-      "elapsed_seconds": 2.344,
+      "elapsed_seconds": 0.547,
       "exit_code": 0,
       "id": "capability-chain-validator",
       "name": "Capability-chain validator",
@@ -2409,7 +2409,7 @@
     },
     {
       "command": "python scripts/generate_tif_evidence.py --validate-existing",
-      "elapsed_seconds": 0.641,
+      "elapsed_seconds": 0.562,
       "exit_code": 0,
       "id": "raw-evidence-structural-validation",
       "name": "Raw evidence structural validation",
@@ -2418,7 +2418,7 @@
     },
     {
       "command": "python scripts/quality/check_class_surface_allowlist.py --check --report reports/quality/class_surface_allowlist_report.json",
-      "elapsed_seconds": 6.75,
+      "elapsed_seconds": 4.312,
       "exit_code": 0,
       "id": "class-surface-allowlist-gate",
       "name": "Class-surface allowlist gate",
@@ -2427,7 +2427,7 @@
     },
     {
       "command": "python scripts/quality/check_forbidden_doc_patterns.py --all-checks",
-      "elapsed_seconds": 10.453,
+      "elapsed_seconds": 2.516,
       "exit_code": 0,
       "id": "forbidden-doc-pattern-gates",
       "name": "Forbidden doc-pattern gates",
@@ -2436,7 +2436,7 @@
     },
     {
       "command": "python -m mypy src/calibrated_explanations/core/exceptions.py src/calibrated_explanations/core/validation.py src/calibrated_explanations/api/params.py --config-file pyproject.toml",
-      "elapsed_seconds": 1.547,
+      "elapsed_seconds": 0.844,
       "exit_code": 0,
       "id": "mypy-phase-1b-scope",
       "name": "Mypy (Phase 1B scope)",
@@ -2445,7 +2445,7 @@
     },
     {
       "command": "python -m pydocstyle src tests",
-      "elapsed_seconds": 12.031,
+      "elapsed_seconds": 9.407,
       "exit_code": 0,
       "id": "pydocstyle-std-002-baseline",
       "name": "pydocstyle (STD-002 baseline)",
@@ -2454,7 +2454,7 @@
     },
     {
       "command": "SKIP=ci-policy-full-inventory,instruction-index-check,skills-check pre-commit run --all-files",
-      "elapsed_seconds": 27.969,
+      "elapsed_seconds": 22.25,
       "exit_code": 0,
       "id": "pre-commit-hooks-without-a-direct-check",
       "name": "Pre-commit (hooks without a direct check)",
@@ -2463,7 +2463,7 @@
     },
     {
       "command": "pip-audit -r requirements.txt -r docs/requirements-doc.txt --ignore-vuln GHSA-xm59-rqc7-hhvf",
-      "elapsed_seconds": 93.328,
+      "elapsed_seconds": 68.516,
       "exit_code": 0,
       "id": "dependency-audit",
       "name": "Dependency audit",
@@ -2472,7 +2472,7 @@
     },
     {
       "command": "python scripts/local_checks.py --release-action build",
-      "elapsed_seconds": 34.796,
+      "elapsed_seconds": 27.796,
       "exit_code": 0,
       "id": "release-packaging-build",
       "name": "Release packaging build",
@@ -2481,7 +2481,7 @@
     },
     {
       "command": "python scripts/quality/check_packaging_artifacts.py --clean-dist --report reports/packaging/license_artifact_check.json",
-      "elapsed_seconds": 0.438,
+      "elapsed_seconds": 0.375,
       "exit_code": 0,
       "id": "release-packaging-artifact-smoke",
       "name": "Release packaging artifact smoke",
@@ -2490,7 +2490,7 @@
     },
     {
       "command": "python scripts/local_checks.py --release-action twine-check",
-      "elapsed_seconds": 3.407,
+      "elapsed_seconds": 1.594,
       "exit_code": 0,
       "id": "release-artifact-validation",
       "name": "Release artifact validation",
@@ -2498,8 +2498,8 @@
       "reused": false
     },
     {
-      "command": "python scripts/local_checks.py --release-action wheel-smoke --release-version 1.1.2",
-      "elapsed_seconds": 182.297,
+      "command": "python scripts/local_checks.py --release-action wheel-smoke --release-version 1.1.3",
+      "elapsed_seconds": 124.813,
       "exit_code": 0,
       "id": "release-wheel-smoke",
       "name": "Release wheel smoke",
@@ -2508,7 +2508,7 @@
     },
     {
       "command": "python -m sphinx -b linkcheck -D nbsphinx_execute=never docs docs/_build/linkcheck",
-      "elapsed_seconds": 97.11,
+      "elapsed_seconds": 208.344,
       "exit_code": 0,
       "id": "docs-linkcheck",
       "name": "Docs linkcheck",
@@ -2517,7 +2517,7 @@
     },
     {
       "command": "python -m pytest -q -o addopts= --cov=src/calibrated_explanations --cov-config=pyproject.toml --cov-report=xml:coverage.xml --cov-fail-under=90",
-      "elapsed_seconds": 883.703,
+      "elapsed_seconds": 678.047,
       "exit_code": 0,
       "id": "full-test-suite-with-coverage",
       "name": "Full test suite with coverage",
@@ -2526,7 +2526,7 @@
     },
     {
       "command": "python scripts/quality/check_coverage_gates.py coverage.xml",
-      "elapsed_seconds": 0.359,
+      "elapsed_seconds": 0.266,
       "exit_code": 0,
       "id": "per-module-coverage-gates",
       "name": "Per-module coverage gates",
@@ -2535,7 +2535,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/quickstart.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-quickstart.json --inplace",
-      "elapsed_seconds": 73.375,
+      "elapsed_seconds": 48.516,
       "exit_code": 0,
       "id": "notebook-notebooks-quickstart",
       "name": "Notebook: notebooks/quickstart.ipynb",
@@ -2544,7 +2544,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/quickstart_guarded.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-quickstart-guarded.json --inplace",
-      "elapsed_seconds": 65.344,
+      "elapsed_seconds": 54.187,
       "exit_code": 0,
       "id": "notebook-notebooks-quickstart-guarded",
       "name": "Notebook: notebooks/quickstart_guarded.ipynb",
@@ -2553,7 +2553,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/quickstart_tiny.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-quickstart-tiny.json --inplace",
-      "elapsed_seconds": 13.937,
+      "elapsed_seconds": 10.563,
       "exit_code": 0,
       "id": "notebook-notebooks-quickstart-tiny",
       "name": "Notebook: notebooks/quickstart_tiny.ipynb",
@@ -2562,7 +2562,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_binary_classification.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-binary-classification.json --inplace",
-      "elapsed_seconds": 22.234,
+      "elapsed_seconds": 15.797,
       "exit_code": 0,
       "id": "notebook-notebooks-core-demos-demo-binary-classification",
       "name": "Notebook: notebooks/core_demos/demo_binary_classification.ipynb",
@@ -2571,7 +2571,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_multiclass_glass.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-multiclass-glass.json --inplace",
-      "elapsed_seconds": 123.156,
+      "elapsed_seconds": 89.484,
       "exit_code": 0,
       "id": "notebook-notebooks-core-demos-demo-multiclass-glass",
       "name": "Notebook: notebooks/core_demos/demo_multiclass_glass.ipynb",
@@ -2580,7 +2580,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_probabilistic_regression.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-probabilistic-regression.json --inplace",
-      "elapsed_seconds": 70.063,
+      "elapsed_seconds": 54.985,
       "exit_code": 0,
       "id": "notebook-notebooks-core-demos-demo-probabilistic-regression",
       "name": "Notebook: notebooks/core_demos/demo_probabilistic_regression.ipynb",
@@ -2589,7 +2589,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/core_demos/demo_regression.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-core-demos-demo-regression.json --inplace",
-      "elapsed_seconds": 91.469,
+      "elapsed_seconds": 51.453,
       "exit_code": 0,
       "id": "notebook-notebooks-core-demos-demo-regression",
       "name": "Notebook: notebooks/core_demos/demo_regression.ipynb",
@@ -2598,7 +2598,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/miscellaneous/demo_speeddating.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-miscellaneous-demo-speeddating.json --inplace",
-      "elapsed_seconds": 44.25,
+      "elapsed_seconds": 31.562,
       "exit_code": 0,
       "id": "notebook-notebooks-miscellaneous-demo-speeddating",
       "name": "Notebook: notebooks/miscellaneous/demo_speeddating.ipynb",
@@ -2607,7 +2607,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/miscellaneous/imbalanced_wrap.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-miscellaneous-imbalanced-wrap.json --inplace",
-      "elapsed_seconds": 23.437,
+      "elapsed_seconds": 16.297,
       "exit_code": 0,
       "id": "notebook-notebooks-miscellaneous-imbalanced-wrap",
       "name": "Notebook: notebooks/miscellaneous/imbalanced_wrap.ipynb",
@@ -2616,7 +2616,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-miscellaneous-support-xgboost-lightgbm-catboost-issue-92.json --inplace",
-      "elapsed_seconds": 33.578,
+      "elapsed_seconds": 21.672,
       "exit_code": 0,
       "id": "notebook-notebooks-miscellaneous-support-xgboost-lightgbm-catboost-issue-92",
       "name": "Notebook: notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb",
@@ -2625,7 +2625,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/paper_based/ensured.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-paper-based-ensured.json --inplace",
-      "elapsed_seconds": 51.344,
+      "elapsed_seconds": 41.578,
       "exit_code": 0,
       "id": "notebook-notebooks-paper-based-ensured",
       "name": "Notebook: notebooks/paper_based/ensured.ipynb",
@@ -2634,7 +2634,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_conditional.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-conditional.json --inplace",
-      "elapsed_seconds": 76.063,
+      "elapsed_seconds": 80.922,
       "exit_code": 0,
       "id": "notebook-notebooks-advanced-demo-conditional",
       "name": "Notebook: notebooks/advanced/demo_conditional.ipynb",
@@ -2643,7 +2643,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_config_management.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-config-management.json --inplace",
-      "elapsed_seconds": 11.578,
+      "elapsed_seconds": 12.781,
       "exit_code": 0,
       "id": "notebook-notebooks-advanced-demo-config-management",
       "name": "Notebook: notebooks/advanced/demo_config_management.ipynb",
@@ -2652,7 +2652,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_narrative_explanations.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-narrative-explanations.json --inplace",
-      "elapsed_seconds": 17.625,
+      "elapsed_seconds": 21.438,
       "exit_code": 0,
       "id": "notebook-notebooks-advanced-demo-narrative-explanations",
       "name": "Notebook: notebooks/advanced/demo_narrative_explanations.ipynb",
@@ -2661,7 +2661,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_plugin_wiring.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-plugin-wiring.json --inplace",
-      "elapsed_seconds": 16.016,
+      "elapsed_seconds": 16.141,
       "exit_code": 0,
       "id": "notebook-notebooks-advanced-demo-plugin-wiring",
       "name": "Notebook: notebooks/advanced/demo_plugin_wiring.ipynb",
@@ -2670,7 +2670,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_reject.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-reject.json --inplace",
-      "elapsed_seconds": 17.515,
+      "elapsed_seconds": 18.562,
       "exit_code": 0,
       "id": "notebook-notebooks-advanced-demo-reject",
       "name": "Notebook: notebooks/advanced/demo_reject.ipynb",
@@ -2679,7 +2679,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/demo_under_the_hood.ipynb --include-slow --bind-current-python --cell-timeout 600 --notebook-timeout 3600 --output reports/docs/notebooks/notebooks-advanced-demo-under-the-hood.json --inplace",
-      "elapsed_seconds": 17.86,
+      "elapsed_seconds": 20.39,
       "exit_code": 0,
       "id": "notebook-notebooks-advanced-demo-under-the-hood",
       "name": "Notebook: notebooks/advanced/demo_under_the_hood.ipynb",
@@ -2688,7 +2688,7 @@
     },
     {
       "command": "python scripts/docs/run_notebooks.py --mode blocking --notebook notebooks/advanced/fast_feature_filtering_demo.ipynb --include-slow --bind-current-python --cell-timeout 5400 --notebook-timeout 7200 --output reports/docs/notebooks/notebooks-advanced-fast-feature-filtering-demo.json --inplace",
-      "elapsed_seconds": 1167.422,
+      "elapsed_seconds": 687.875,
       "exit_code": 0,
       "id": "notebook-notebooks-advanced-fast-feature-filtering-demo",
       "name": "Notebook: notebooks/advanced/fast_feature_filtering_demo.ipynb",
@@ -2697,7 +2697,7 @@
     },
     {
       "command": "python scripts/perf/micro_bench_perf.py",
-      "elapsed_seconds": 14.547,
+      "elapsed_seconds": 16.125,
       "exit_code": 0,
       "id": "micro-benchmark",
       "name": "Micro benchmark",
@@ -2706,7 +2706,7 @@
     },
     {
       "command": "python scripts/perf/check_perf_micro.py tests/benchmarks/micro_current.json tests/benchmarks/perf_thresholds.json",
-      "elapsed_seconds": 0.235,
+      "elapsed_seconds": 0.297,
       "exit_code": 0,
       "id": "perf-thresholds",
       "name": "Perf thresholds",
@@ -2715,7 +2715,7 @@
     },
     {
       "command": "python scripts/quality/snapshot_public_api.py --output-dir reports/api",
-      "elapsed_seconds": 0.391,
+      "elapsed_seconds": 0.421,
       "exit_code": 0,
       "id": "public-api-snapshot",
       "name": "Public API snapshot",
@@ -2724,7 +2724,7 @@
     },
     {
       "command": "python -m sphinx -W --keep-going -E -b html -D nbsphinx_execute=never docs docs/_build/html",
-      "elapsed_seconds": 47.656,
+      "elapsed_seconds": 53.141,
       "exit_code": 0,
       "id": "strict-docs-build",
       "name": "Strict docs build",
@@ -2733,7 +2733,7 @@
     },
     {
       "command": "python scripts/quality/check_no_local_paths_in_reports.py --check --report reports/quality/no_local_paths_report.json",
-      "elapsed_seconds": 4.329,
+      "elapsed_seconds": 4.704,
       "exit_code": 0,
       "id": "generated-report-local-path-guard",
       "name": "Generated report local-path guard",
@@ -2741,59 +2741,59 @@
       "reused": false
     }
   ],
-  "total_elapsed_seconds": 3537.844,
+  "total_elapsed_seconds": 2628.485,
   "verified_release_files": [
     "docs/conf.py",
-    "development/current-work/v1.1.2_plan.md"
+    "development/current-work/v1.1.3_plan.md"
   ],
   "worktree_changed_files": {
-    "CHANGELOG.md": "d267b28e1df95d6a21a4997876a03cb8704248796c1170bd017d1c7c4a75ee5c",
-    "CITATION.cff": "0cdfa75f86bc09054b34c35310f3d04184912ced8214536d735fd28819d5f555",
-    "METADATA.json": "546f090a9cce0a20a64e035fd4f721a2810fab2d369d56953f903f0e73d4b52e",
-    "docs/citing.md": "2879b5fc4b2a6a94ccc28d7f25447bbe07223145a41aaa8acea2a9411b8e3da8",
-    "notebooks/advanced/demo_conditional.ipynb": "b8f30c4c1e360abf98e7280044fa0af5b5c319b1b54041f6ca06615377bbe06b",
-    "notebooks/advanced/demo_config_management.ipynb": "3dfd604c2e3f6aaa2d3584de384cb8c6f22027024df43d6ae93d30b83980594b",
-    "notebooks/advanced/demo_narrative_explanations.ipynb": "e7334894ca3d00c1f35ab29a09876e53cc25e4ca9c98eb8f5adab46be3d83fac",
-    "notebooks/advanced/demo_plugin_wiring.ipynb": "cea160478db8a4b4eb260924e5b09d3c9cffadb91c69a38dd28b17364f9a0f00",
-    "notebooks/advanced/demo_reject.ipynb": "2a92346e77645f89caf017df5b080dd91f111c4b17406eef922e8e788ae51772",
-    "notebooks/advanced/demo_under_the_hood.ipynb": "fc6ccc52ea665b5472d6101b78cf1b82fd7b40e7ac45455212df9e274b2d5d40",
-    "notebooks/advanced/fast_feature_filtering_demo.ipynb": "fbd73fe25b182eeadf6b697380dd6c7bd1d9cdc4c58a097f186e1467539acf61",
-    "notebooks/core_demos/demo_binary_classification.ipynb": "6432904e72c9c025fb13e1663bad2f4c0149d272dbbf167aa92c104f3ebb4984",
-    "notebooks/core_demos/demo_multiclass_glass.ipynb": "72d484142d92c93d85327efb8ac67acd3384f016701488ee50e50813d504afcc",
-    "notebooks/core_demos/demo_probabilistic_regression.ipynb": "cf3b1f901c2e6e8d3df96b0be23336a19de96a2180f1dd85a35a9c77500730e9",
-    "notebooks/core_demos/demo_regression.ipynb": "df70220404af56eb1b9df98776358419988f0b054002fa3a4421d7c0604b9a60",
-    "notebooks/miscellaneous/demo_speeddating.ipynb": "53d6775df02926a4afa9f052103c2f1404414faf80015e4a8f199e0ec16d607b",
-    "notebooks/miscellaneous/imbalanced_wrap.ipynb": "09e47b6986ba5a20244749b0970602a7f87e1dcc7789fe217d84737172f4f508",
-    "notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb": "7b282d4411506590dd9e823903a6ed1a296096198e337b46bd13d4dc404638c0",
-    "notebooks/paper_based/ensured.ipynb": "07bb1b647a4af569e2741b3ece7f2ba0f06e923c9030ecb62d4a55dfe92484fb",
-    "notebooks/quickstart.ipynb": "abd3b7f8b05974aade633cc76fb6bf8d4dd1e320d22d7b56fdbce6d618f64997",
-    "notebooks/quickstart_guarded.ipynb": "45b2cb9a03d92c8444c1265d20d913863fa32518c9228aa3c8851d5581649979",
-    "notebooks/quickstart_tiny.ipynb": "a0e57bfdeb7588d2a3d1cd24a55c188e76613c270edbf1bb0c01d5fd877a1b60",
-    "pyproject.toml": "3a600ca2f13a4e93dba63b7a0213a25e0ff94c55da85743ad97154f04b9af6d9",
-    "reports/anti-pattern-analysis/test_helper_wrapper_report.json": "95742745511799a4f27631e0eb2d292d96e7b30d8e6774f4e47fc3e4f1654c73",
-    "reports/anti-pattern-analysis/test_quality_report.json": "688d0b83dcadffb40050660df2bc575a6e61b1c8f42659c65438cf6391956791",
-    "reports/api/api_public_20261204_125526.txt": "7097285d83d5bb64aade28f39606bb82d9d286bfcd1b769fec3b248a554a6c28",
-    "reports/config_manager_usage_report.json": "a083b1d151eb70d2492c2ea64b9f6533766b74ae193edd881602cab85e9cc395",
-    "reports/deprecations/active_deprecations_check.json": "b4825272acecf117655f16c7f935bbcdfdb3addabf6734862f46c814fde3c251",
-    "reports/marker-hygiene/marker_hygiene_report.json": "a4f6cef3bf6de0af6f555317d41c5c9e8fc873f32b8cbcef52049a03b9c13aa1",
-    "reports/packaging/license_artifact_check.json": "008fb0da513892706176a674bce0dcda21008b0ca367eb5f1964e9d9a613c68a",
-    "reports/quality/config_manager_usage_report.json": "e29cab7ce8209c81dafbf4262a105a2fe0c7765024f2e596569f14d183a7b963",
-    "reports/quality/logging_domain_report.json": "96b3fd66c139f56f39d1ce4615479daf4d149e26ae53c4dfd5bdbaf224648998",
-    "reports/quality/no_local_paths_report.json": "02d5e12ba4141e04f0b1b7af03b97e82ea263d2d20249e437b56905bac28cb4d",
-    "reports/quality/warning_policy.json": "55f03b74972de18e8d152aae04bbf5b7813a431c3c913d9ccadd6a96e6a3d6e1",
-    "reports/trust_mutation_inventory.json": "8a300e1bc05029c1393c5456a17158f3ea4fba7bcd2351547ea4717750f958ea",
-    "reports/verification/CE-EVID-EXPL-001-20261204.json": "27103fa6cf38fbb52bb00616591d11a9ce7eec01e2e227a88d6bfd221429ba3b",
-    "reports/verification/CE-EVID-EXPL-CONJ-001-20261204.json": "b8231f2dba9ce7f3a90772a367d31d73b844bfd03d800dea7359213ff053764f",
-    "reports/verification/CE-EVID-FILTER-001-20261204.json": "94a6b41e60a5a3e8bbf6ceb4a72a8bfc2f0c76c8fbf168597671dce6f48d0572",
-    "reports/verification/CE-EVID-GUARD-001-20261204.json": "753df924897fafd03adec40c6eb2f22db68caae6ff1e844c332d89ebde268a41",
-    "reports/verification/CE-EVID-MOND-001-20261204.json": "9c889dcd7b6a515ef9c95080cc28d85cdb51a2bcde483a3ece08a4ba86884ed7",
-    "reports/verification/CE-EVID-NARR-001-20261204.json": "8bad2878a6b7283b19eecbbd52ad83faef64d660b54da7581c5eec043d4e9562",
-    "reports/verification/CE-EVID-PRED-001-20261204.json": "33f23a3a8734e7ed97766722f5c6c3a54e18632ca0acb09483a83411e1c9690d",
-    "reports/verification/CE-EVID-PRED-CLASS-001-20261204.json": "378fa58f78c3db1704d337308f51f02d52ceb3c0a0bd4ef8e473954f6621fcf7",
-    "reports/verification/CE-EVID-PRED-PROB-001-20261204.json": "bf47f70ab5253c1d8f5fd76e9307c5afc399dc974eab2dc480fecbf104293561",
-    "reports/verification/CE-EVID-PRED-PROB-002-20261204.json": "9d827ba3fa21e358de3708b285e7168b94e594066eb6b45056e5845dba8df6bf",
-    "reports/verification/CE-EVID-REJECT-001-20261204.json": "7172dc3567633db33e5f3945e128c74e6bbda5a60edf968b6f5943bc35bbeefa",
-    "reports/verification/CE-EVID-VIZ-001-20261204.json": "86fe1993c67700a88fdf5094c8e460d5cb3f1f178698fb8f3861314af1904e08",
-    "src/calibrated_explanations/__init__.py": "f449bb2174ebf14361417844e945d44c1a9cb6c2f11f46e8f8f18e02968b792a"
+    "CHANGELOG.md": "f963e3cb6fc8780a24aeb1a778af6a4c19001e11c23c553093daa58f4bc3d3ac",
+    "CITATION.cff": "47fbf101c698e7a3059bcc61d865461758b28bb7baca921fe54940bd98f84477",
+    "METADATA.json": "c2c1ad8e741f461510143615c5f85a2f45648bdb893be8908fe16a63ba654641",
+    "development/current-work/v1.1.3_plan.md": "e29cb1a977f01f2f937e6fbe360b8660e261d627d5b59d63ed6d89b1b246eac2",
+    "docs/citing.md": "31cf5dd9bd6877b0e4ff362589c9068b8f3177a3d849d1a60cd9b72cf6d756de",
+    "notebooks/advanced/demo_conditional.ipynb": "45ff75a9827585f0b47ee0790cf4c7d07fda84d55981352b066b9ae0c9dd5178",
+    "notebooks/advanced/demo_config_management.ipynb": "22871ec9a3961ebddd4296189d452495723aa6f7650a1263e9ab2d8270703706",
+    "notebooks/advanced/demo_narrative_explanations.ipynb": "b727cc26cb5da3d3e82a997cd560cdcfc7132feb11d45304322d37a323add08d",
+    "notebooks/advanced/demo_plugin_wiring.ipynb": "1bdd822bc840e7f5e1f5d8f63cc01e8373672b8b352e8bd48c6f0dade4877cb5",
+    "notebooks/advanced/demo_reject.ipynb": "19da6067ee8302639723ce675c83e8fe118690793b2f5774baf0b1054c5c5f5c",
+    "notebooks/advanced/demo_under_the_hood.ipynb": "cff8f7d4a4370cca611c6ea0092e6049a6df499b27cee520759966cd05c24fbf",
+    "notebooks/advanced/fast_feature_filtering_demo.ipynb": "0cd0471966702f81604e35f7c551fbfbd78723dd3f42837498a93af0d244adb3",
+    "notebooks/core_demos/demo_binary_classification.ipynb": "11607b1eb651b48ba43a65843f910b405ace7c4864f45f1855146c4fd2340107",
+    "notebooks/core_demos/demo_multiclass_glass.ipynb": "836a750bdded30b587eb6a0374a557b37493b86c91b6657275d56b7fefb5de9f",
+    "notebooks/core_demos/demo_probabilistic_regression.ipynb": "516270582db3260d5a946bf0655080af52c865133f5f90702885d9890e7e0579",
+    "notebooks/core_demos/demo_regression.ipynb": "815c0eb0de81f534cb5783f1358f894e45b0f746e3fc751633ca07f25b40145b",
+    "notebooks/miscellaneous/demo_speeddating.ipynb": "420df0d808b4ef661b1518ee38c438efbb38d7b3311e31816f5b17d105e19cab",
+    "notebooks/miscellaneous/imbalanced_wrap.ipynb": "0a6d61700b1ce97543b7d03b6b8004d2287ed637178a8c6134dbb6c78e58f1a5",
+    "notebooks/miscellaneous/support_xgboost_lightgbm_catboost_issue_92.ipynb": "b81e7c6d49966c3668125fe60bb3da452a84d3c3ac49794215d55898d0f57e8b",
+    "notebooks/paper_based/ensured.ipynb": "9688b21e329b74635283242720acd4727d8c823dd378f81af9c3be3581fca28e",
+    "notebooks/quickstart.ipynb": "daae65ee94e089555c645c2226fba55e280a2e343d5e154202b05cd9d50f22e0",
+    "notebooks/quickstart_guarded.ipynb": "812350d4b81c658b340668b57674cf1d04fc135f4ced82bf4b30e1d9b7d0747e",
+    "notebooks/quickstart_tiny.ipynb": "6c2fdf3e788cbf3df31e3583c759533aba2bfc009f56445d0355452250a104a1",
+    "pyproject.toml": "fc339b2f4bc37c9948661a40a367b10de61aa8d4f33164b133b646824973a079",
+    "reports/anti-pattern-analysis/test_helper_wrapper_report.json": "47543ad1295da8f8fda79cd32aff97a2f45c01a21d39ef2b0d996572e7eb15ee",
+    "reports/anti-pattern-analysis/test_quality_report.json": "cbbda646ce5cc6f5995ada825cd203b04501191469d6c7c18609c18cbe0767f0",
+    "reports/api/api_public_20261212_134523.txt": "990eae5d437a4151a1b342504662f498841c3a0973629c2cabd7f7e899390985",
+    "reports/config_manager_usage_report.json": "cd378d68b8e1b5e7ad9d5eb421119081dfeacbbdb647d1bc78f51e7fbb48f77b",
+    "reports/deprecations/active_deprecations_check.json": "1187bea77629f6182a7af5774cdc90f0b8b30504e663855056db6f12cbf1cd28",
+    "reports/marker-hygiene/marker_hygiene_report.json": "f643fd2307e89be13c5acbe0b56ad1fc63dba8ff0331fde0c214a815a1a81912",
+    "reports/packaging/license_artifact_check.json": "c6770ca8e5dd9d271afe52027c4fd3e00ee9e68dbd5c7bdcba4db1a7d9e37fed",
+    "reports/quality/config_manager_usage_report.json": "9a3d4c5b570073fbdeda4fde793d1c5d4dbec8dbb0f19555c689763e088b9a6f",
+    "reports/quality/logging_domain_report.json": "16d97fbd7395063c134f3a4ae1d1c089092f77e53e56de32f080cadf3394947c",
+    "reports/quality/no_local_paths_report.json": "cd129c292bb30e83b7f2907654e85fa12ad5f70676232fc4c8233d344856ffc8",
+    "reports/trust_mutation_inventory.json": "dc95851e63bbf09afd4bd101184be35460c525aedcc6a9120f20b3f9c903e049",
+    "reports/verification/CE-EVID-EXPL-001-20261212.json": "b0bed9a62a43e9a900ce1d538f2063f36d452d3decea0689eeaf4cb4ef0b5600",
+    "reports/verification/CE-EVID-EXPL-CONJ-001-20261212.json": "0820bfc0cf288faf5c80ce208af8a6501adf4f457bf49e69ab79d20b459af9b6",
+    "reports/verification/CE-EVID-FILTER-001-20261212.json": "0b40f8b6e79fb3859a854144d0ff52ff2ace081f0554451622e55c31ac68c571",
+    "reports/verification/CE-EVID-GUARD-001-20261212.json": "d6b8ecabd5d704fc7825fbc27a55aa31bed253cded228c3c576f89e9f882fb3a",
+    "reports/verification/CE-EVID-MOND-001-20261212.json": "e0a0102ae57607a532713986b93c08d0adac5a202965a789ea59a1a7ae3b4801",
+    "reports/verification/CE-EVID-NARR-001-20261212.json": "62b0262e52368bbdea61e9d8ca7db6e22202b76b0ac56ebe9d09b79f72f3e848",
+    "reports/verification/CE-EVID-PRED-001-20261212.json": "186afe95ae824fc98605ded0a15a11e98fe600556d671278a8d21cd2abbebf0a",
+    "reports/verification/CE-EVID-PRED-CLASS-001-20261212.json": "0cf9c76c89e3c75abfb0bc21dfd2aceea322ec6be6b64793220af90983e1f567",
+    "reports/verification/CE-EVID-PRED-PROB-001-20261212.json": "07d0c27073d353f50626db7c51d0d3a720f8eff33bec8cbe0f858d025fb76e03",
+    "reports/verification/CE-EVID-PRED-PROB-002-20261212.json": "a633faf71419ed8dc63f84826fe79158f0403cad66694cdba878e8a8bf9aac7e",
+    "reports/verification/CE-EVID-REJECT-001-20261212.json": "35aa66c88aa437f52d259538c6eaa1777f8d5b2b51db11301db2c39d3e826273",
+    "reports/verification/CE-EVID-VIZ-001-20261212.json": "93a1efd60366019f4fe1aa82d28166bcd2a71f06ecde671ae7b4fa2fc4135a06",
+    "src/calibrated_explanations/__init__.py": "f033c373fc3dc0b27e007d54f190e044dda7ce881f31ed2f9610e48f5bc4f6dd"
   }
 }
