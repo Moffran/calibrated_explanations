@@ -5,6 +5,16 @@
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.2...main)
 
+### Fixed
+
+- **Thresholded regression inverted the probability of near-certain events
+  (#277):** **Who is affected:** users of `threshold=` with regression, for both
+  predictions and explanations, when the event (`y <= t`, or `low < y <= high`)
+  held for every calibration target used by the Venn-Abers calibrator. The
+  returned probability was then close to 0 instead of close to 1. The event
+  labels are now kept as they are instead of being re-encoded from the labels
+  present. Results for other thresholds and for classification are unchanged.
+
 ## [v1.1.2](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.1.2) - 2026-12-04
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.1...v1.1.2)

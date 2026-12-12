@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from sklearn.linear_model import LinearRegression
 
+from calibrated_explanations import WrapCalibratedExplainer
 from calibrated_explanations.calibration import interval_regressor as interval_module
 from calibrated_explanations.core import ConfigurationError, DataShapeError
 from calibrated_explanations.utils.exceptions import ValidationError
@@ -438,3 +440,41 @@ def test_ensure_capacity_copies_existing_prefix(monkeypatch):
 
     assert grown.shape[0] >= 3
     assert grown[0] == original[0]
+
+
+@pytest.mark.parametrize("mondrian", [False, True])
+@pytest.mark.parametrize(
+    ("threshold", "event_holds"),
+    [
+        pytest.param(100.0, True, id="scalar-all"),
+        pytest.param(-100.0, False, id="scalar-none"),
+        pytest.param((-100.0, 100.0), True, id="interval-all"),
+        pytest.param((100.0, 200.0), False, id="interval-none"),
+    ],
+)
+def test_should_preserve_event_direction_when_calibration_targets_share_one_outcome(
+    threshold, event_holds, mondrian
+):
+    """An event holding for every calibration target must be likely, not unlikely (#277)."""
+    rng = np.random.default_rng(42)
+    x = rng.uniform(size=(210, 2))
+    y = 2 * x[:, 0] + rng.normal(0, 0.1, 210)
+    bins = np.arange(210) % 2
+    cal_bins, test_bins = (bins[100:200], bins[200:]) if mondrian else (None, None)
+    explainer = WrapCalibratedExplainer(LinearRegression())
+    explainer.fit(x[:100], y[:100])
+    explainer.calibrate(x[100:200], y[100:200], mode="regression", bins=cal_bins)
+
+    proba, (low, high) = explainer.predict_proba(
+        x[200:], threshold=threshold, uq_interval=True, bins=test_bins
+    )
+    explanation = explainer.explain_factual(x[200:], threshold=threshold, bins=test_bins)[0]
+
+    if event_holds:
+        assert np.all(proba[:, 1] > 0.9)
+        assert np.all(high == 1.0)
+        assert explanation.prediction["predict"] > 0.9
+    else:
+        assert np.all(proba[:, 1] < 0.1)
+        assert np.all(low == 0.0)
+        assert explanation.prediction["predict"] < 0.1

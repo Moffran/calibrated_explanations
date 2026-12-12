@@ -107,7 +107,7 @@ class VennAbers:
             predict_function : callable, optional
                 Custom function used instead of `learner.predict_proba`.
         """
-        self.y_cal_numeric, self.label_map = convert_targets_to_numeric(y_cal)
+        self.y_cal_numeric, self.label_map = self._encode_targets(y_cal)
         self.original_labels = y_cal
 
         self.de = difficulty_estimator
@@ -126,6 +126,11 @@ class VennAbers:
         self.ctargets = self.y_cal_numeric
 
         self._fit_va()
+
+    @staticmethod
+    def _encode_targets(y_cal: Any) -> tuple[np.ndarray, dict[Any, int] | None]:
+        """Return numeric calibration targets and the label map, if one was needed."""
+        return convert_targets_to_numeric(y_cal)
 
     def _prepare_scores(self, probs: np.ndarray) -> np.ndarray:
         """Apply the same optional precision contract to fit and lookup scores."""
@@ -542,9 +547,22 @@ class VennAbers:
 
 
 class _ThresholdVennAbers(VennAbers):
-    """Use one high-resolution score representation for split-CPS probabilities."""
+    """Calibrate split-CPS probabilities of a binary threshold event.
+
+    Scores use one high-resolution representation. Targets are event indicators
+    whose meaning is fixed: 1 when the event holds, 0 when it does not.
+    """
 
     score_precision = PROBABILISTIC_REGRESSION_SCORE_PRECISION
+
+    @staticmethod
+    def _encode_targets(y_cal: Any) -> tuple[np.ndarray, dict[Any, int] | None]:
+        """Keep event indicators as they are.
+
+        Inferring the encoding from the labels present would map an all-ones
+        array to zeros and invert the event probability (#277).
+        """
+        return np.asarray(y_cal, dtype=int), None
 
 
 def exponent_scaling_list(probs, difficulties, beta=5):
