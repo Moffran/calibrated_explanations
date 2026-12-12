@@ -269,3 +269,29 @@ def test_should_raise_validation_error_when_wrapper_calibration_targets_have_sin
 
     with pytest.raises(ValidationError, match="at least two unique target classes"):
         wrapper.calibrate(x_cal, single_class, mode="classification", feature_names=feature_names)
+
+
+@pytest.mark.parametrize("label_space", [(0, 1, 2), (2, 5, 9), ("bird", "cat", "dog")])
+@pytest.mark.parametrize("missing_index", [0, 1, 2])
+def test_should_raise_validation_error_when_calibration_targets_lack_a_learner_class(
+    label_space, missing_index
+) -> None:
+    """A missing class would shift the targets relative to the probability columns (#281)."""
+    x_train, x_cal, _x_test, y_train, y_cal, _expected_labels, feature_names = (
+        _make_label_encoding_fixture(label_space)
+    )
+    wrapper = WrapCalibratedExplainer(RandomForestClassifier(n_estimators=5, random_state=42))
+    wrapper.fit(x_train, y_train)
+    missing = label_space[missing_index]
+    keep = np.asarray(y_cal) != missing
+
+    with pytest.raises(ValidationError, match="every learner class") as exc_info:
+        wrapper.calibrate(
+            np.asarray(x_cal)[keep],
+            np.asarray(y_cal)[keep],
+            mode="classification",
+            feature_names=feature_names,
+        )
+
+    assert exc_info.value.details["missing_classes"] == [missing]
+    assert not wrapper.calibrated

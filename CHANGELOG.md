@@ -15,6 +15,14 @@
   labels are now kept as they are instead of being re-encoded from the labels
   present. Results for other thresholds and for classification are unchanged.
 
+- **Multiclass calibration without every learner class gave wrong
+  probabilities (#281):** **Who is affected:** users who calibrated a
+  classifier with three or more classes on targets that lacked at least one of
+  them. The calibrated probabilities could end up in the wrong class column,
+  without any error. `calibrate()` now raises a `ValidationError` that names
+  the missing classes. Use a stratified split so that every class is present in
+  the calibration set. Results are unchanged when every class is present.
+
 ## [v1.1.2](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.1.2) - 2026-12-04
 
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.1...v1.1.2)
