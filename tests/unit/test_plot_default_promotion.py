@@ -54,7 +54,7 @@ def make_public_plot_wrapper() -> WrapCalibratedExplainer:
     x_cal = np.array([[0.5], [1.5], [2.5], [3.5]], dtype=float)
     y_cal = np.array([0, 0, 1, 1], dtype=int)
 
-    wrapper = WrapCalibratedExplainer(LogisticRegression(random_state=0, solver="liblinear"))
+    wrapper = WrapCalibratedExplainer(LogisticRegression(random_state=0))
     wrapper.fit(x_proper, y_proper)
     wrapper.calibrate(x_cal, y_cal)
     return wrapper
