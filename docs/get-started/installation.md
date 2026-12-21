@@ -59,4 +59,11 @@ uv pip install -e .[dev] -c constraints.txt
 This `uv` command is optional and constraint-based. The project does not treat
 `uv.lock` as an authoritative dependency lockfile.
 
+## Run your first example
+
+After verifying your installation, run the {doc}`classification quickstart <quickstart_classification>`
+or the {doc}`regression quickstart <quickstart_regression>`. Then follow
+{doc}`Read your first explanation <../foundations/how-to/interpret_explanations>`
+with the result you generated.
+
 Entry-point tier: Tier 2.
