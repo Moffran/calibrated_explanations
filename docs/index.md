@@ -44,7 +44,7 @@ The demo is illustrative. Use this versioned documentation as the authority for
 supported APIs, behavior, assumptions, and guarantees.
 ```
 
-- New users start in {doc}`get-started/index`.
+- New users can choose the browser or Python path in {doc}`Get started <get-started/index>`.
 - Practitioners use {doc}`practitioner/index`.
 - Researchers use {doc}`researcher/index`.
 - Contributors use {doc}`contributor/index`.

@@ -1,20 +1,33 @@
 # Get started
 
-Pick one quickstart and run it end to end.
+Choose the browser or Python path. Both show how to read a calibrated prediction,
+a factual explanation of the observed case, and alternatives for changed feature
+conditions.
 
-Want to explore the concepts before installing the package?
-[Open the interactive web demo](https://calibrated-explanations-demo.ju.se/),
-then return here to run a versioned quickstart locally.
+## Explore in your browser
 
-- {doc}`quickstart_classification`
-- {doc}`quickstart_regression`
-- {doc}`quickstart_guarded`
+[Open Expert Hub](https://calibrated-explanations-demo.ju.se/expert), choose the
+Diabetes binary classification example, and prepare and calibrate the model.
+Open the explanation view and select a test case. Read the calibrated prediction
+and its bounds, then compare the factual rules with the alternative rules for
+the same case.
 
-For fast routing, use {doc}`../getting_started_60s`.
-For method signatures, use {doc}`quick_api`.
-For interpretation, use {doc}`../foundations/how-to/interpret_explanations`.
+Continue with {doc}`Read your first explanation <../foundations/how-to/interpret_explanations>`.
 
-Semantics are mode-specific. Start with
+## Run your first example in Python
+
+1. Follow {doc}`Installation <installation>` and verify the import.
+2. Run the {doc}`classification quickstart <quickstart_classification>` or the
+   {doc}`regression quickstart <quickstart_regression>`.
+3. Follow {doc}`Read your first explanation <../foundations/how-to/interpret_explanations>`
+   with the prediction and explanation you just generated.
+
+Once you have run a core example, try the
+{doc}`guarded explanations quickstart <quickstart_guarded>` or use the
+{doc}`Quick API <quick_api>` to look up individual calls.
+
+For a short overview, see {doc}`../getting_started_60s`. For the meaning and
+assumptions of each output, see
 {doc}`../foundations/concepts/calibrated_interval_semantics`.
 
 ```{toctree}
