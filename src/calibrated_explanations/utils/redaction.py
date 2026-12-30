@@ -22,7 +22,6 @@ REDACTED = "<redacted>"
 
 _SECRET_KEY_FRAGMENTS = (
     "secret",
-    "token",
     "password",
     "credential",
     "api_key",
@@ -31,6 +30,11 @@ _SECRET_KEY_FRAGMENTS = (
     "license_key",
     "access_key",
 )
+
+
+# Short names match whole key parts, so e.g. auth does not match author.
+_SECRET_KEY_PARTS = ("dsn", "passwd", "pwd", "auth", "bearer", "cookie", "connection_string")
+_TOKEN_METADATA_KEYS = ("max_tokens", "tokenizer")
 
 
 def is_sensitive_key(key: Any, sensitive_keys: Iterable[str] = ()) -> bool:
@@ -46,7 +50,12 @@ def is_sensitive_key(key: Any, sensitive_keys: Iterable[str] = ()) -> bool:
     normalized = str(key).lower().replace("-", "_")
     if normalized in {str(item).lower().replace("-", "_") for item in sensitive_keys}:
         return True
-    return any(fragment in normalized for fragment in _SECRET_KEY_FRAGMENTS)
+    if any(fragment in normalized for fragment in _SECRET_KEY_FRAGMENTS):
+        return True
+    if any("token" in part and part not in _TOKEN_METADATA_KEYS for part in normalized.split(".")):
+        return True
+    parts = "_" + normalized.replace(".", "_") + "_"
+    return any(f"_{part}_" in parts for part in _SECRET_KEY_PARTS)
 
 
 def redact(value: Any, *, sensitive_keys: Iterable[str] = ()) -> Any:

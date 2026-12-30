@@ -3,6 +3,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Diagnostic redaction (#260):** Effective config exports retain `max_tokens`
+  and `tokenizer` metadata (including dot-separated plugin identifiers), while
+  still redacting nested credentials and schema-marked keys. Redact additional
+  secret-like key parts including `dsn`, `passwd`, `pwd`, `auth`, `bearer`,
+  `cookie` and `connection_string`.
+
 [Full changelog](https://github.com/Moffran/calibrated_explanations/compare/v1.1.3...main)
 
 ## [v1.1.3](https://github.com/Moffran/calibrated_explanations/releases/tag/v1.1.3) - 2026-12-12

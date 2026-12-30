@@ -194,7 +194,13 @@ Item 1 in `development/adrs/ADR-034-centralized-configuration-management.md`).
   `"<redacted>"` when its key, at any depth of nested objects and arrays,
   contains `secret`, `token`, `password`, `credential`, `api_key`, `apikey`,
   `private_key`, `license_key` or `access_key` (case-insensitive, `-` read as
-  `_`). The marker is the same for every value; secrets are never hashed.
+  `_`). For the `token` fragment only, exact dot-separated names
+  `max_tokens` and `tokenizer` are exempt, so `acme.tokenizer` is traversed
+  and its nested credentials still redacted. The names `dsn`, `passwd`,
+  `pwd`, `auth`, `bearer`, `cookie` and `connection_string` also match whole
+  key parts separated by `_`, `-` or `.`. Explicit schema-marked sensitive
+  keys always take precedence. The marker is the same for every value; secrets
+  are never hashed.
 - `reason` is a controlled message and never an exception message. A checksum
   failure reports `reason_code: "checksum_validation_failed"`, the fixed
   reason `"Plugin checksum validation failed"` and only structured details:

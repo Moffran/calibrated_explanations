@@ -22,6 +22,19 @@ SENTINEL = "SENTINEL-redaction-7f3a"
         "DB_PASSWORD",
         "license-key",
         "Credentials",
+        "dsn",
+        "db_dsn",
+        "passwd",
+        "pwd",
+        "auth",
+        "auth_header",
+        "bearer",
+        "cookie",
+        "session-cookie",
+        "db.connection_string",
+        "mytoken",
+        "acme.tokenizer.api_token",
+        "tokenizer_secret",
     ],
 )
 def test_should_treat_secret_like_keys_as_sensitive_whatever_their_case(key):
@@ -41,6 +54,13 @@ def test_should_treat_secret_like_keys_as_sensitive_whatever_their_case(key):
         "param",
         "mode",
         "issue_count",
+        "max_tokens",
+        "MAX-TOKENS",
+        "tokenizer",
+        "acme.tokenizer",
+        "author",
+        "cookiecutter",
+        "pwdensity",
     ],
 )
 def test_should_keep_legitimate_metadata_keys(key):
@@ -52,7 +72,7 @@ def test_should_redact_nested_mappings_and_sequences_without_mutating_the_input(
         "identifier": "tests.plugin",
         "version": "1.2.3",
         "reason_code": "checksum_validation_failed",
-        "auth": {"Access-Key": SENTINEL, "region": "eu"},
+        "service": {"Access-Key": SENTINEL, "region": "eu"},
         "attempts": [
             {"password": SENTINEL, "attempt": 1},
             ({"nested": [{"PRIVATE_KEY": SENTINEL}]}, "plain"),
@@ -68,7 +88,7 @@ def test_should_redact_nested_mappings_and_sequences_without_mutating_the_input(
         "identifier": "tests.plugin",
         "version": "1.2.3",
         "reason_code": "checksum_validation_failed",
-        "auth": {"Access-Key": REDACTED, "region": "eu"},
+        "service": {"Access-Key": REDACTED, "region": "eu"},
         "attempts": [
             {"password": REDACTED, "attempt": 1},
             [{"nested": [{"PRIVATE_KEY": REDACTED}]}, "plain"],
@@ -95,3 +115,16 @@ def test_should_return_scalars_unchanged():
     assert redact(SENTINEL) == SENTINEL  # free text is not scanned (documented limit)
     assert redact(3) == 3
     assert redact(None) is None
+
+
+def test_should_keep_tokenizer_plugin_config_but_redact_secrets():
+    value = {"acme.tokenizer": {"max_tokens": 128, "token": SENTINEL, "auth": {"header": SENTINEL}}}
+    assert redact(value) == {
+        "acme.tokenizer": {"max_tokens": 128, "token": REDACTED, "auth": REDACTED}
+    }
+
+
+def test_should_redact_schema_marked_tokenizer_keys():
+    assert redact({"max_tokens": SENTINEL}, sensitive_keys=("MAX-TOKENS",)) == {
+        "max_tokens": REDACTED
+    }
